@@ -59,9 +59,6 @@ namespace Engine::Video
         void setFloat(const std::string &name, double value);
         void setMatrix(const std::string &name, const Matrix &value);
 
-        // !Lens Flare
-        void setFloat(const std::string &name, double value);
-
       private:
         Shader() = default;
 

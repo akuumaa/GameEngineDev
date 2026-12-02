@@ -51,12 +51,6 @@ namespace Engine::Video
 
         void loadSun(const std::string &sunFilename, const std::string &lensflareFilename);
 
-        //! Skybox
-        void loadSkybox(const std::string &filename);
-
-        //! Sun and Occlusion Query
-        void loadSun(const std::string &sunFilename, const std::string &lensflareFilename);
-
       private:
         const std::unique_ptr<CommandBuffer> &commandBuffer;
 
@@ -75,7 +69,7 @@ namespace Engine::Video
         std::shared_ptr<Model> sun = {};
         std::shared_ptr<Model> lensflare = {};
         uint32_t sunQueryId = 0;
-        int sunPointCount = 240;
+        uint32_t sunPointCount = 240;
 
         int viewportWidth = 0;
         int viewportHeight = 0;
@@ -84,14 +78,5 @@ namespace Engine::Video
         double nearPlane = 0.1;
         double farPlane = 1000.0;
         Matrix projectionMatrix = {};
-
-        //! Skybox
-        std::shared_ptr<Model> skybox = {};
-
-        //! Sun and Occlusion Query
-        std::shared_ptr<Model> sun = {};
-        std::shared_ptr<Model> lensflare = {};
-        uint32_t sunQueryId = 0;
-        uint32_t sunPointCount = 240;
     };
 }

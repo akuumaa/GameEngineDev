@@ -27,7 +27,6 @@
 #include "engine/src/math/vector3.h"
 #include "engine/src/sim/entityspawner.h"
 #include "app/src/world/aquariumgenerator.h"
-#include "app/src/submarine/shipscript.h"
 #include "app/src/bubblescript.h"
 #include "engine/src/math/random.h"
 
@@ -35,8 +34,6 @@
 #include <chrono>
 #include <iostream>
 #include <memory>
-#include <cmath>
-#include <numbers>
 
 using Engine::Core::InputHandler;
 using Engine::Math::Vector3;
