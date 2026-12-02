@@ -14,9 +14,14 @@
             "keys": ["TAB"],
             "buttons": [2]
         },
+
+        "resetBallast": {
+            "keys": ["B"]
+        },
         "unloadAsteroid": {
             "keys": ["X"],
-            "buttons": [1]
+
+            "buttons": [3]
         }
     },
     "axes": {

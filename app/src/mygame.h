@@ -22,15 +22,21 @@
 
 #include "engine/src/core/application.h"
 #include "engine/src/sim/entity.h"
+#include "engine/src/sim/entityspawner.h"
+#include "app/src/world/aquariumconfig.h"
+#include "engine/src/physics/physicsworld.h"
+#include "engine/src/math/random.h"
 
-#include <memory>
 #include <cstddef>
-#include <cstdint>
-
+#include <memory>
 #include <vector>
 
 using Engine::Core::Application;
 using Engine::Sim::Entity;
+using Engine::Sim::SpawnConfig;
+using Engine::Sim::SpawnShape;
+using Engine::Sim::SpawnPoint;
+using Engine::Physics::PhysicsWorld;
 
 namespace App
 {
@@ -41,18 +47,29 @@ namespace App
         bool init();
 
       private:
-      bool spawnShip();
-      std::shared_ptr<Entity> ship = {};
+        bool spawnShip();
+        std::shared_ptr<Entity> ship = {};
 
-      //! Asteroids
-      std::vector<size_t> asteroids = {};
+        std::vector<size_t> asteroids = {};
+        std::shared_ptr<PhysicsWorld> physicsWorld = {};
 
-      uint32_t worldSeed = 1337;
-      int asteroidCount = 10;
-      double fieldRadiusMin = 80.0;
-      double fieldRadiusMax = 400.0;
-      double fieldHeight = 60.0;
-      double asteroidSizeMin = 2.0;
-      double asteroidSizeMax = 12.0;
+        AquariumConfig aquariumConfig = {};
+        AquariumLayout layout = {};
+
+        SpawnConfig fishConfig = {
+            .count = 250,
+            .entityPaths = {"entities/fish.entity"},
+            .shape = SpawnShape::CylinderRing,
+            .center = {0.0, 0.0, 0.0},
+            .radiusMin = 0.0,
+            .radiusMax = 400.0,
+            .heightMin = -60.0,
+            .heightMax = 60.0,
+            .scaleMin = 0.2,
+            .scaleMax = 3.0,
+            .randomYaw = true,
+            .randomPitchRoll = true,
+            .snapToGround = false,
+        };
     };
 }

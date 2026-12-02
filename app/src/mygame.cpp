@@ -20,11 +20,15 @@
  */
 
 #include "app/src/mygame.h"
-#include "app/src/shipscript.h"
+
+#include "app/src/submarine/shipscript.h"
 #include "engine/src/core/inputMapper.h"
 #include "engine/src/core/inputhandler.h"
 #include "engine/src/math/vector3.h"
-#include "engine/src/math/quaternion.h"
+#include "engine/src/sim/entityspawner.h"
+#include "app/src/world/aquariumgenerator.h"
+#include "app/src/submarine/shipscript.h"
+#include "app/src/bubblescript.h"
 #include "engine/src/math/random.h"
 
 #include <GLFW/glfw3.h>
@@ -36,8 +40,7 @@
 
 using Engine::Core::InputHandler;
 using Engine::Math::Vector3;
-using Engine::Math::Quaternion;
-using Engine::Math::Random;
+using Engine::Sim::EntitySpawner;
 
 namespace App
 {
@@ -67,7 +70,24 @@ namespace App
             return false;
         }
 
-        // World Setup
+        renderer->loadSkybox("models/skybox.model");
+        renderer->loadSun("models/sun.model", "models/lensflare.model");
+
+        // aquarium config load
+        layout = AquariumLayout::from(aquariumConfig);
+        AquariumGenerator::generate(*simulation, aquariumConfig, layout);
+
+        // TODO in richtige COnfig bringen fish inside layout 
+        double waterHalfHeight = (layout.surfaceHeight - layout.floorTop) * 0.5;
+        fishConfig.shape      = SpawnShape::Box;
+        fishConfig.center     = {0.0, 0.0, layout.floorTop + waterHalfHeight};
+        fishConfig.boxExtentX = layout.tank.size().x * 0.5 - 10.0;
+        fishConfig.boxExtentY = layout.tank.size().y * 0.5 - 10.0;
+        fishConfig.heightMin  = -waterHalfHeight;
+        fishConfig.heightMax  =  waterHalfHeight;
+
+        asteroids = EntitySpawner::spawnProcedural(*simulation, fishConfig);
+
         std::chrono::duration<double> startupTime =
             std::chrono::steady_clock::now() - start;
 
@@ -77,19 +97,48 @@ namespace App
             << " s"
             << std::endl;
 
+        //! Physics World
+        // Water environment for all physics bodies
+        physicsWorld = std::make_shared<PhysicsWorld>();
+        physicsWorld->setGravity(Vector3::up * -5.0); // game feel, not 9.81
+        physicsWorld->setWaterSurface(layout.surfaceHeight);
 
+        //! Bubbles: fixed pool per air stone, placed from the world seed
+        const BubbleConfig &bubbles = aquariumConfig.bubbles;
+        std::vector<Vector3> bubblers = AquariumGenerator::placeBubblers(aquariumConfig, layout);
+        Engine::Math::Random bubbleRandom(aquariumConfig.seed + 5);   // sizes
+
+        for (size_t b = 0; b < bubblers.size(); b++)
+        {
+            for (int k = 0; k < bubbles.bubblesPerBubbler; k++)
+            {
+                // Spread start heights over the column → no burst at the start
+                double height = (layout.surfaceHeight - bubblers[b].z) * k / bubbles.bubblesPerBubbler;
+                double size = bubbleRandom.nextDouble(bubbles.sizeMin, bubbles.sizeMax);
+
+                if (auto bubble = simulation->loadEntity("entities/bubble.entity"))
+                {
+                    bubble->setPosition(bubblers[b] + Vector3::up * height);
+                    bubble->setScale({size, size, size});
+                    bubble->addScript(std::make_unique<BubbleScript>(
+                        physicsWorld, bubblers[b], layout.surfaceHeight,
+                        aquariumConfig.seed + 100 + static_cast<uint32_t>(b * 1000 + k),   // unique per bubble
+                        bubbles.jitter));
+                }
+            }
+        }
         //! Spawn Ship
         ok = spawnShip();
         if (!ok) return false;
 
-        //! Respawn Callback 
+        //! Respawn Callback
         // Remvoe the exsisting ship and create a new instance
         // when the respawn action is triggered
         InputHandler::onAction("respawn", [this]()
         {
             if (ship)
             {
-                simulation->unloadEntity(ship->getEntityId());
+                ship->queueUnload();
                 ship = nullptr;
             }
 
@@ -100,59 +149,36 @@ namespace App
             }
         });
 
-        //! Skybox
-        renderer->loadSkybox("models/skybox_placeholder.model");
-
-        //! Sun
-        renderer->loadSun("models/sun.model", "models/lensflare.model");
-
-        //! Spawn Asteroids
-        Random random(worldSeed);
-        for (int i = 0; i < asteroidCount; i++) {
-            double angle = random.nextDouble(0.0, 2.0 * std::numbers::pi);
-            double radius = random.nextDouble(fieldRadiusMin, fieldRadiusMax);
-            double height = random.nextDouble(-fieldHeight, fieldHeight);
-            double size = random.nextDouble(asteroidSizeMin, asteroidSizeMax);
-            double yaw = random.nextDouble(0.0, 2.0 * std::numbers::pi);
-            double pitch = random.nextDouble(0.0, 2.0 * std::numbers::pi);
-            double roll = random.nextDouble(0.0, 2.0 * std::numbers::pi);
-
-            if (auto asteroid = simulation->loadEntity("entities/asteroid_placeholder.entity")) {
-                asteroid->setPosition(Vector3(std::cos(angle) * radius, std::sin(angle) * radius, height));
-                asteroid->setRotation(Quaternion(yaw, pitch, roll));
-                asteroid->setScale(Vector3(size, size, size));
-                
-                asteroids.push_back(asteroid->getEntityId());
-            }
-        }
-
-        InputHandler::onAction("unloadAsteroid", [this]() {
+        InputHandler::onAction("unloadAsteroid", [this]()
+        {
             if (!ship) return;
 
-            size_t nearest = 0;
+            std::shared_ptr<Entity> nearest = nullptr;
             double nearestDistance = 0.0;
 
-            for (size_t asteroidId : asteroids) {
-                auto asteroid = simulation->getEntity(asteroidId);
-                if (!asteroid) continue;
+            for (const std::shared_ptr<Entity> &fish : simulation->findEntitiesWithTag("fish"))
+            {
+                double distance = (ship->getPosition() - fish->getPosition()).length();
 
-                double distance = (asteroid->getPosition() - ship->getPosition()).length();
-
-                if (nearest == 0 || distance < nearestDistance) {
+                if (!nearest || distance < nearestDistance)
+                {
+                    nearest = fish;
                     nearestDistance = distance;
-                    nearest = asteroidId;
                 }
             }
 
-            if (nearest == 0) return;
-            simulation->unloadEntity(nearest);
-            std::cout << "  Unloaded asteroid " << nearest << ", " << simulation->getEntityCount() << " entities left" << std::endl;
-        });
+            if (!nearest) return;
 
+            nearest->queueUnload();
+
+            std::cout << "  Queued fish " << nearest->getEntityId() << " for removal" 
+            << simulation->getEntityCount() << " entities, "
+            << renderer->getModelCount() << " models"
+            << std::endl;
+        });
 
         return true;
     }
-
 
     //! Spawn Ship
     bool MyGame::spawnShip()
@@ -161,10 +187,10 @@ namespace App
         if (!ship) return false;
 
         // Set initial position
-        ship->setPosition(Vector3(0.0, 0.0, 0.0));
+        ship->setPosition(layout.shipSpawn);
 
         // Attach movement and physics script to the ship entity
-        ship->addScript(std::make_unique<ShipScript>());
+        ship->addScript(std::make_unique<ShipScript>(physicsWorld));
 
         // Set ship as the active focus entity
         ship->setFocus(true);

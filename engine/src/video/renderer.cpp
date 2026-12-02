@@ -26,7 +26,7 @@
 #include <iostream>
 #include <numbers>
 #include <stdexcept>
-
+#include <algorithm>
 
 using Engine::Core::ClearCommand;
 using Engine::Core::RenderItem;
@@ -46,14 +46,27 @@ namespace Engine::Video
         if (settings.msaa) glEnable(GL_MULTISAMPLE);
 
         glEnable(GL_DEPTH_TEST);
-
+        //zeichnet nur von vorderseite
         glEnable(GL_CULL_FACE);
+
+        glEnable(GL_TEXTURE_CUBE_MAP_SEAMLESS);
     }
 
     size_t Renderer::loadModel(const std::string &filename)
     {
+        // Already loaded AND still alive → share it
+        auto it = modelIds.find(filename);
+        if (it != modelIds.end() && models.contains(it->second))
+        {
+            modelRefCounts[it->second]++;
+            return it->second;
+        }
+
+        // First time, or unloaded in the meantime → load (again)
         size_t modelId = nextModelId++;
         models[modelId] = Model::create(filename);
+        modelIds[filename] = modelId;
+        modelRefCounts[modelId] = 1;
 
         return modelId;
     }
@@ -62,12 +75,25 @@ namespace Engine::Video
     {
         if (!models.contains(modelId)) return;
 
-        models.erase(modelId);
+        modelRefCounts[modelId]--;
+        if (modelRefCounts[modelId] <= 0)
+        {
+            models.erase(modelId);
+            modelRefCounts.erase(modelId);
+        }
     }
 
     void Renderer::loadSkybox(const std::string &filename)
     {
         skybox = Model::create(filename);
+    }
+
+    void Renderer::loadSun(const std::string &sunFilename, const std::string &lensflareFilename)
+    {
+        sun = Model::create(sunFilename);
+        lensflare = Model::create(lensflareFilename);
+
+        glGenQueries(1, &sunQueryId);
     }
 
     void Renderer::draw()
@@ -91,15 +117,17 @@ namespace Engine::Video
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
         Matrix fixedViewMatrix = commandBuffer->viewMatrix;
+        
         fixedViewMatrix.m41 = 0.0;
         fixedViewMatrix.m42 = 0.0;
         fixedViewMatrix.m43 = 0.0;
 
         if (skybox)
         {
-            glDepthMask(GL_FALSE); // Disable depth writing for skybox
+            glDepthMask(GL_FALSE);
             skybox->draw(Matrix::identity(), fixedViewMatrix, projectionMatrix);
-            glDepthMask(GL_TRUE); // Re-enable depth writing
+
+            glDepthMask(GL_TRUE);
         }
 
         for (const RenderItem &item : commandBuffer->renderItems)
@@ -132,12 +160,19 @@ namespace Engine::Video
             glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
             glEnable(GL_CULL_FACE);
 
-            GLint sampleCount = 1;
-            glGetIntegerv(GL_SAMPLES, &sampleCount);
+            int samplesPerPixel = 0;
+            glGetIntegerv(GL_SAMPLES, &samplesPerPixel);
 
-            std::cout << "Samples: " << visibleSamples << '\n';
+            samplesPerPixel = std::max(samplesPerPixel, 1);
 
-            lensflare->setFloat("SunBrightness", std::clamp((double)visibleSamples / (double)(sunPointCount * sampleCount), 0.0, 1.0));
+            double sunBrightness = std::clamp(
+                static_cast<double>(visibleSamples) /
+                    (static_cast<double>(sunPointCount) * samplesPerPixel),
+                0.0,
+                1.0
+            );
+
+            lensflare->setFloat("SunBrightness", sunBrightness);
             lensflare->setFloat("ViewportAspect", viewportAspect);
 
             glDisable(GL_DEPTH_TEST);
@@ -150,13 +185,4 @@ namespace Engine::Video
             glEnable(GL_DEPTH_TEST);
         }
     }
-
-    void Renderer::loadSun(const std::string &sunFilename, const std::string &lensflareFilename)
-    {
-        sun = Model::create(sunFilename);
-        lensflare = Model::create(lensflareFilename);
-
-        glGenQueries(1, &sunQueryId);
-    }
-
 }

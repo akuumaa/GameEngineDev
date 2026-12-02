@@ -45,6 +45,11 @@ namespace Engine::Video
         void draw();
         size_t loadModel(const std::string &filename);
         void unloadModel(size_t modelId);
+        size_t getModelCount() const { return models.size(); };
+
+        void loadSkybox(const std::string &filename);
+
+        void loadSun(const std::string &sunFilename, const std::string &lensflareFilename);
 
         //! Skybox
         void loadSkybox(const std::string &filename);
@@ -57,8 +62,20 @@ namespace Engine::Video
 
         const Window &window;
 
+        //TODO function für erstellen oder holen der Models
+        //Cache definieren
+
         size_t nextModelId = 1;
+        std::unordered_map<std::string, size_t> modelIds = {};
         std::unordered_map<size_t, std::shared_ptr<Model>> models = {};
+        std::unordered_map<size_t, size_t> modelRefCounts = {};
+        
+        std::shared_ptr<Model> skybox = {};
+
+        std::shared_ptr<Model> sun = {};
+        std::shared_ptr<Model> lensflare = {};
+        uint32_t sunQueryId = 0;
+        int sunPointCount = 240;
 
         int viewportWidth = 0;
         int viewportHeight = 0;

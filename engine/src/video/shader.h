@@ -20,12 +20,14 @@
 #pragma once
 
 #include "engine/src/math/matrix.h"
+#include "engine/src/core/resourcecache.h"
 
 #include <cstdint>
 #include <memory>
 #include <string>
 
 using Engine::Math::Matrix;
+using Engine::Core::ResourceCache;
 
 namespace Engine::Video
 {
@@ -54,6 +56,7 @@ namespace Engine::Video
         bool hasUniform(const std::string &name);
 
         void setInt(const std::string &name, int value);
+        void setFloat(const std::string &name, double value);
         void setMatrix(const std::string &name, const Matrix &value);
 
         // !Lens Flare
@@ -65,5 +68,7 @@ namespace Engine::Video
         int getLocation(const std::string &name);
 
         uint32_t programId = 0;
+
+        static inline ResourceCache<Shader> cache = {};
     };
 }
