@@ -28,5 +28,7 @@ namespace App
         static void buildFloorBlocks(Simulation &simulation, const AquariumConfig &config, const AquariumLayout &layout);
 
         static void writeFloorMesh(const AquariumConfig &config, const AquariumLayout &layout, const std::string &path);
+
+        static void buildTankFrame(Simulation &simulation, const AquariumLayout &layout);
     };
 }

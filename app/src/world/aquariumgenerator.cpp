@@ -14,7 +14,7 @@
 
 using Engine::Math::Noise;
 using Engine::Sim::EntitySpawner;
-//using Engine::Sim::SpawnPoint;
+using Engine::Sim::SpawnPoint;
 using Engine::Math::Random;
 
 namespace App
@@ -24,6 +24,8 @@ namespace App
         //buildFloorBlocks(simulation, config, layout);
         writeFloorMesh(config, layout, assetRoot + "/meshes/floor_generated.obj");
         EntitySpawner::spawnAt(simulation, {config.floor.entity, {0.0, 0.0, 0.0}, {}, {1.0, 1.0, 1.0}});
+
+        buildTankFrame(simulation, layout);
     }
 
     std::vector<Vector3> AquariumGenerator::placeBubblers(const AquariumConfig &config, const AquariumLayout &layout)
@@ -92,7 +94,6 @@ namespace App
                 double x = layout.tank.min.x + i * cellX;
                 double y = layout.tank.min.y + j * cellY;
 
-                // Normal from the slope to the neighbours (soft light on the dunes)
                 double slopeX = floorHeight(config, layout, x + cellX, y) - floorHeight(config, layout, x - cellX, y);
                 double slopeY = floorHeight(config, layout, x, y + cellY) - floorHeight(config, layout, x, y - cellY);
                 Vector3 normal = Vector3::normalize({-slopeX / (2.0 * cellX), -slopeY / (2.0 * cellY), 1.0});
@@ -103,14 +104,12 @@ namespace App
             }
         }
 
-        // 2. Same number for v/vt/vn → identical triplets → deduplicated by chapter 7
         auto corner = [nx](int i, int j)
         {
             std::string k = std::to_string(j * (nx + 1) + i + 1);   // OBJ counts from 1
             return k + "/" + k + "/" + k;
         };
 
-        // 3. Two triangles per cell, counter-clockwise seen from above
         for (int j = 0; j < ny; j++)
         {
             for (int i = 0; i < nx; i++)
@@ -119,5 +118,35 @@ namespace App
                 obj << "f " << corner(i, j) << " " << corner(i + 1, j + 1) << " " << corner(i, j + 1)     << "\n";
             }
         }
+    }
+
+    void AquariumGenerator::buildTankFrame(Simulation &simulation, const AquariumLayout &layout)
+    {
+        const std::string bar = "entities/cuberef.entity";
+        Vector3 c = layout.tank.center();
+        Vector3 h = layout.tank.size() * 0.5;
+        double t = 2.0;
+
+        std::vector<SpawnPoint> bars = {};
+        for (double sx : {-1.0, 1.0})
+        {
+            for (double sy : {-1.0, 1.0})
+            {
+                bars.push_back({bar, {c.x + sx * h.x, c.y + sy * h.y, c.z}, {}, {t, t, h.z}});
+            }
+            for (double sz : {-1.0, 1.0})
+            {
+                bars.push_back({bar, {c.x + sx * h.x, c.y, c.z + sz * h.z}, {}, {t, h.y, t}});
+            }
+        }
+        for (double sy : {-1.0, 1.0})
+        {
+            for (double sz : {-1.0, 1.0})
+            {
+                bars.push_back({bar, {c.x, c.y + sy * h.y, c.z + sz * h.z}, {}, {h.x, t, t}});
+            }
+        }
+
+        for (const SpawnPoint &point : bars) EntitySpawner::spawnAt(simulation, point);
     }
 }
