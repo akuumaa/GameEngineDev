@@ -38,11 +38,17 @@ namespace Engine::Video
             auto mesh = std::shared_ptr<Mesh>(new Mesh());
             MeshData data = { filename };
 
+            std::chrono::steady_clock::time_point start = std::chrono::steady_clock::now();
             bool success = readFile(data);
             if (!success) return mesh;
+            std::chrono::duration<double, std::milli> readTime = std::chrono::steady_clock::now() - start;
 
+            start = std::chrono::steady_clock::now();
             createMesh(*mesh, data);
+            std::chrono::duration<double, std::milli> uploadTime = std::chrono::steady_clock::now() - start;
 
+            std::cout << "  Mesh " + filename + ": parsing " + std::to_string(readTime.count())
+                         + " ms, upload " + std::to_string(uploadTime.count()) + " ms" << std::endl;
             return mesh;
         });
     }

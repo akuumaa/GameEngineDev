@@ -67,6 +67,16 @@ namespace App
             return false;
         }
 
+        // Stopwatch for startup sections: prints time since last call, then restarts
+        std::chrono::steady_clock::time_point section = std::chrono::steady_clock::now();
+        auto logSection = [&section](const char *name)
+        {
+            std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now();
+            std::chrono::duration<double, std::milli> time = now - section;
+            std::cout << "  [Startup] " << name << ": " << time.count() << " ms" << std::endl;
+            section = now;
+        };
+
         renderer->loadSkybox("models/skybox.model");
         renderer->loadSun("models/sun.model", "models/lensflare.model");
 
