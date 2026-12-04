@@ -31,18 +31,32 @@ namespace Engine::Video
 {
     std::shared_ptr<Shader> Shader::create(const std::string &vertexShaderFile, const std::string &fragmentShaderFile)
     {
-        auto shader = std::shared_ptr<Shader>(new Shader());
-        ShaderData vertexShaderData = { GL_VERTEX_SHADER, vertexShaderFile };
-        ShaderData fragmentShaderData = { GL_FRAGMENT_SHADER, fragmentShaderFile };
+        std::string key = vertexShaderFile + "|" + fragmentShaderFile;
 
-        bool success = readFile(vertexShaderData) && readFile(fragmentShaderData);
-        if (!success) return shader;
+        return cache.get(key, [vertexShaderFile, fragmentShaderFile]()
+        {
+            //TODO DEbugg
+            std::cout << "  Compiling shader " << vertexShaderFile << " + " << fragmentShaderFile << std::endl;
+            std::chrono::steady_clock::time_point start = std::chrono::steady_clock::now();
 
-        success = compileShader(vertexShaderData) && compileShader(fragmentShaderData);
-        if (!success) return shader;
 
-        linkProgram(*shader, vertexShaderData, fragmentShaderData);
-        return shader;
+            auto shader = std::shared_ptr<Shader>(new Shader());
+            ShaderData vertexShaderData = { GL_VERTEX_SHADER, vertexShaderFile };
+            ShaderData fragmentShaderData = { GL_FRAGMENT_SHADER, fragmentShaderFile };
+
+            bool success = readFile(vertexShaderData) && readFile(fragmentShaderData);
+            if (!success) return shader;
+
+            success = compileShader(vertexShaderData) && compileShader(fragmentShaderData);
+            if (!success) return shader;
+
+            linkProgram(*shader, vertexShaderData, fragmentShaderData);
+
+            std::chrono::duration<double, std::milli> time = std::chrono::steady_clock::now() - start;
+            std::cout << "  Compiling shader " + vertexShaderFile + " + " + fragmentShaderFile
+                         + " took " + std::to_string(time.count()) + " ms" << std::endl;
+            return shader;
+        });
     }
 
     bool Shader::readFile(ShaderData &data)

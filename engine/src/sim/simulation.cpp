@@ -81,6 +81,7 @@ namespace Engine::Sim
         }
 
         return result;
+
     }
 
     bool Simulation::unloadEntity(size_t entityId)
