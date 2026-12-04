@@ -84,7 +84,7 @@ namespace App
 
         // aquarium config load
         layout = AquariumLayout::from(aquariumConfig);
-        AquariumGenerator::generate(*simulation, aquariumConfig, layout);
+        AquariumGenerator::generate(*simulation, aquariumConfig, layout, assetRoot);
 
         // TODO in richtige COnfig bringen fish inside layout 
         double waterHalfHeight = (layout.surfaceHeight - layout.floorTop) * 0.5;
@@ -98,6 +98,7 @@ namespace App
         asteroids = EntitySpawner::spawnProcedural(*simulation, fishConfig);
 
         // TEMP Kapitel 7:
+        /*
         const int testCount = 30;
         for (int i = 0; i < testCount; i++)
         {
@@ -110,7 +111,7 @@ namespace App
                 test->setScale({15.0, 15.0, 15.0});
             }
         }
-
+        */
         std::chrono::duration<double> startupTime =
             std::chrono::steady_clock::now() - start;
 

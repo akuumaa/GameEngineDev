@@ -17,7 +17,7 @@ namespace App
     class AquariumGenerator
     {
       public:
-        static void generate(Simulation &simulation, const AquariumConfig &config, const AquariumLayout &layout);
+        static void generate(Simulation &simulation, const AquariumConfig &config, const AquariumLayout &layout, const std::string &assetRoot);
 
         static double floorHeight(const AquariumConfig &config, const AquariumLayout &layout, double x, double y);
 

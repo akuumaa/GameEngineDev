@@ -141,7 +141,7 @@ namespace Engine::Video
             return false;
         }
 
-        for (size_t i = 0; i < data.vertices.size(); i += 3)
+        for (size_t i = 0; i < data.indices.size(); i += 3)
         {
             Vertex &a = data.vertices[data.indices[i]];
             Vertex &b = data.vertices[data.indices[i + 1]];
