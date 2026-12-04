@@ -29,6 +29,8 @@
 #include <string>
 #include <vector>
 
+#include <unordered_map>
+
 using Engine::Math::Vertex;
 using Engine::Core::ResourceCache;
 
@@ -42,8 +44,10 @@ namespace Engine::Video
         std::vector<std::array<float, 3>> positions;
         std::vector<std::array<float, 2>> texCoords;
         std::vector<std::array<float, 3>> normals;
+        std::unordered_map<std::string, uint32_t> vertexIndices;
 
         std::vector<Vertex> vertices;
+        std::vector<uint32_t> indices;
     };
 
     class Mesh
@@ -65,8 +69,11 @@ namespace Engine::Video
       private:
         Mesh() = default;
         uint32_t vertexArrayId = 0;
+
         uint32_t vertexBufferId = 0;
+        uint32_t indexBufferId = 0;
         size_t vertexCount = 0;
+        size_t indexCount = 0;
 
         static inline ResourceCache<Mesh> cache = {};
     };

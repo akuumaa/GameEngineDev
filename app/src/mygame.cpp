@@ -45,6 +45,8 @@ namespace App
         : Application(argc, argv)
     {
         settings.title = "Awesome Game";
+        //TODO testen für mesh index rendering
+        settings.vsync = false;
     }
 
     bool MyGame::init()
@@ -94,6 +96,20 @@ namespace App
         fishConfig.heightMax  =  waterHalfHeight;
 
         asteroids = EntitySpawner::spawnProcedural(*simulation, fishConfig);
+
+        // TEMP Kapitel 7:
+        const int testCount = 30;
+        for (int i = 0; i < testCount; i++)
+        {
+            if (auto test = simulation->loadEntity("entities/testmesh_flat.entity"))
+            {
+                // grid in front of the submarine: 8 per row, 45 units apart
+                test->setPosition({-330.0 + 35.0 * (i % 20),
+                                   -160.0 + 35.0 * ((i / 20) % 10),
+                                    60.0 + 35.0 * (i / 200)});
+                test->setScale({15.0, 15.0, 15.0});
+            }
+        }
 
         std::chrono::duration<double> startupTime =
             std::chrono::steady_clock::now() - start;

@@ -1,0 +1,9 @@
+{
+    "$schema": "../../../engine/schemas/entity.schema",
+    "name": "Test Mesh (flat)",
+    "radius": 1.1,
+    "tags": ["testmesh"],
+    "models": [
+        "models/testmesh_flat.model"
+    ]
+}
