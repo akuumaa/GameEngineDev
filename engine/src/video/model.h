@@ -19,6 +19,7 @@
 
 #pragma once
 
+#include "engine/src/core/commandbuffer.h"
 #include "engine/src/math/matrix.h"
 #include "engine/src/video/mesh.h"
 #include "engine/src/video/shader.h"
@@ -29,6 +30,8 @@
 #include <string>
 #include <vector>
 
+
+using Engine::Core::Light;
 using Engine::Math::Matrix;
 
 namespace Engine::Video
@@ -41,9 +44,11 @@ namespace Engine::Video
         Model(const Model &) = delete;
         Model &operator=(const Model &) = delete;
 
-        void draw(const Matrix &worldMatrix, const Matrix &viewMatrix, const Matrix &projectionMatrix) const;
+        void draw(const std::vector<Matrix> &worldMatrices, const Matrix &viewMatrix, const Matrix &projectionMatrix, const Light &light) const;
 
         void setFloat(const std::string &name, double value) { floats[name] = value; }
+
+        bool isTransparent() const  {return opacity < 1.0;}
 
       private:
         Model() = default;
@@ -53,5 +58,7 @@ namespace Engine::Video
         std::shared_ptr<Shader> shader = {};
         std::map<std::string, std::shared_ptr<Texture>> textures = {};
         std::map<std::string, double> floats = {};
+
+        double opacity = 1.0;
     };
 }

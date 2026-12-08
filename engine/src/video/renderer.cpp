@@ -19,11 +19,16 @@
 
 #include "engine/src/video/renderer.h"
 
+#include "engine/src/math/matrix.h"
+
 #include <GLFW/glfw3.h>
+#include <algorithm>
+#include <cstddef>
 #include <glad.c>
 #include <numbers>
 #include <stdexcept>
-#include <algorithm>
+#include <unordered_map>
+#include <vector>
 
 using Engine::Core::ClearCommand;
 using Engine::Core::RenderItem;
@@ -43,7 +48,7 @@ namespace Engine::Video
         if (settings.msaa) glEnable(GL_MULTISAMPLE);
 
         glEnable(GL_DEPTH_TEST);
-        //zeichnet nur von vorderseite
+        // zeichnet nur von vorderseite
         glEnable(GL_CULL_FACE);
 
         glEnable(GL_TEXTURE_CUBE_MAP_SEAMLESS);
@@ -114,7 +119,7 @@ namespace Engine::Video
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
         Matrix fixedViewMatrix = commandBuffer->viewMatrix;
-        
+
         fixedViewMatrix.m41 = 0.0;
         fixedViewMatrix.m42 = 0.0;
         fixedViewMatrix.m43 = 0.0;
@@ -122,19 +127,47 @@ namespace Engine::Video
         if (skybox)
         {
             glDepthMask(GL_FALSE);
-            skybox->draw(Matrix::identity(), fixedViewMatrix, projectionMatrix);
+            skybox->draw({Matrix::identity()}, fixedViewMatrix, projectionMatrix, commandBuffer->light);
 
             glDepthMask(GL_TRUE);
         }
 
+        std::unordered_map<size_t, std::vector<Matrix>> instances = {};
+
         for (const RenderItem &item : commandBuffer->renderItems)
         {
-            auto it = models.find(item.modelId);
+            instances[item.modelId].push_back(item.transform);
+        }
+
+        glDisable(GL_BLEND);
+        glDepthMask(GL_TRUE);
+
+        for (const auto &[modelId, worldMatrices] : instances)
+        {
+            auto it = models.find(modelId);
             if (it == models.end()) continue;
 
             const auto &model = it->second;
-            model->draw(item.transform, commandBuffer->viewMatrix, projectionMatrix);
+            if (model->isTransparent()) continue;
+            model->draw(worldMatrices, commandBuffer->viewMatrix, projectionMatrix, commandBuffer->light);
         }
+
+        glEnable(GL_BLEND);
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        glDepthMask(GL_FALSE);
+
+        for (const auto &[modelId, worldMatrices] : instances)
+        {
+            auto it = models.find(modelId);
+            if (it == models.end()) continue;
+
+            const auto &model = it->second;
+            if (!model->isTransparent()) continue;
+            model->draw(worldMatrices, commandBuffer->viewMatrix, projectionMatrix, commandBuffer->light);
+        }
+
+        glDepthMask(GL_TRUE);
+        glDisable(GL_BLEND);
 
         if (sun && lensflare)
         {
@@ -148,7 +181,7 @@ namespace Engine::Video
             glDepthFunc(GL_LEQUAL);
 
             glBeginQuery(GL_SAMPLES_PASSED, sunQueryId);
-            sun->draw(Matrix::identity(), fixedViewMatrix, projectionMatrix);
+            sun->draw({Matrix::identity()}, fixedViewMatrix, projectionMatrix, commandBuffer->light);
             glEndQuery(GL_SAMPLES_PASSED);
 
             glDepthFunc(GL_LESS);
@@ -176,7 +209,7 @@ namespace Engine::Video
             glEnable(GL_BLEND);
             glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_COLOR);
 
-            lensflare->draw(Matrix::identity(), fixedViewMatrix, projectionMatrix);
+            lensflare->draw({Matrix::identity()}, fixedViewMatrix, projectionMatrix, commandBuffer->light);
 
             glDisable(GL_BLEND);
             glEnable(GL_DEPTH_TEST);

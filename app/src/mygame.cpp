@@ -82,6 +82,13 @@ namespace App
         renderer->loadSkybox("models/skybox.model");
         renderer->loadSun("models/sun.model", "models/lensflare.model");
 
+        Light light = {
+            .direction = Vector3::normalize(Vector3(-0.4, 0.6, -1.0)),
+            .color = {0.75, 0.88, 1.0},
+            .ambient = 0.3,
+        };
+        simulation->setLight(light);
+
         // aquarium config load
         layout = AquariumLayout::from(aquariumConfig);
         AquariumGenerator::generate(*simulation, aquariumConfig, layout, assetRoot);

@@ -26,6 +26,7 @@
 
 using Engine::Core::Application;
 using Engine::Math::Matrixf;
+using Engine::Math::Vector3f;
 
 namespace Engine::Video
 {
@@ -119,7 +120,16 @@ namespace Engine::Video
 
     int Shader::getLocation(const std::string &name)
     {
-        return glGetUniformLocation(programId, name.c_str());
+        auto nameIt = uniformLocations.find(name);
+        if (nameIt != uniformLocations.end())
+        {
+            return nameIt->second;
+        }
+
+        int location = glGetUniformLocation(programId, name.c_str());
+
+        uniformLocations[name] = location;
+        return location;
     }
 
     bool Shader::hasUniform(const std::string &name)
@@ -155,5 +165,16 @@ namespace Engine::Video
     Shader::~Shader()
     {
         glDeleteProgram(programId);
+    }
+
+    void Shader::setVector3(const std::string &name, const Vector3 &value)
+    {
+        int location = getLocation(name);
+        if (location < 0) return;
+
+        Vector3f vectorf = value;
+        const float components[] = {vectorf.x, vectorf.y, vectorf.z};
+
+        glUniform3fv(location, 1, components);
     }
 }
