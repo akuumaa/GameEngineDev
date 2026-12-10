@@ -31,8 +31,10 @@ namespace App
         double rippleScale = 0.08;
         double rippleHeight = 2.0;
 
-        int cellsX = 64;
-        int cellsY = 32;
+        int meshCellsX = 128;
+        int meshCellsY = 64;
+
+        double textureTile = 50.0;
 
         std::string entity = "entities/floor.entity";
     };

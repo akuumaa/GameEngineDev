@@ -1,0 +1,6 @@
+{
+    "$schema": "../../../engine/schemas/entity.schema",
+    "name": "Tank Frame",
+    "tags": ["frame"],
+    "models": ["models/frame.model"]
+}

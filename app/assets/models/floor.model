@@ -1,6 +1,6 @@
 {
     "$schema": "../../../engine/schemas/model.schema",
-    "mesh": "meshes/floor_plane.obj",
+    "mesh": "meshes/floor_generated.obj",
     "textures": {
         "AAA": "textures/sand_albedo.png",
         "NN": "textures/black.png",

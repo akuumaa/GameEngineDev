@@ -7,20 +7,25 @@
 #include "engine/src/sim/entityspawner.h"
 #include "engine/src/math/random.h"
 
-//#include <numbers>
+#include <fstream>
+#include <string>
 #include <algorithm>
 #include <vector>
 
 using Engine::Math::Noise;
 using Engine::Sim::EntitySpawner;
-//using Engine::Sim::SpawnPoint;
+using Engine::Sim::SpawnPoint;
 using Engine::Math::Random;
 
 namespace App
 {
-    void AquariumGenerator::generate(Simulation &simulation, const AquariumConfig &config, const AquariumLayout &layout)
+    void AquariumGenerator::generate(Simulation &simulation, const AquariumConfig &config, const AquariumLayout &layout, const std::string &assetRoot)
     {
-        buildFloorBlocks(simulation, config, layout);
+        //buildFloorBlocks(simulation, config, layout);
+        writeFloorMesh(config, layout, assetRoot + "/meshes/floor_generated.obj");
+        EntitySpawner::spawnAt(simulation, {config.floor.entity, {0.0, 0.0, 0.0}, {}, {1.0, 1.0, 1.0}});
+
+        buildTankFrame(simulation, layout);
     }
 
     std::vector<Vector3> AquariumGenerator::placeBubblers(const AquariumConfig &config, const AquariumLayout &layout)
@@ -60,43 +65,6 @@ namespace App
 
     void AquariumGenerator::buildFloorBlocks(Simulation &simulation, const AquariumConfig &config, const AquariumLayout &layout)
     {
-        /*
-        const FloorConfig &floor = config.floor;
-        Vector3 size = layout.tank.size();
-        double cellX = size.x / floor.cellsX;
-        double cellY = size.y / floor.cellsY;
-
-        std::vector<SpawnPoint> blocks = {};
-        blocks.reserve(static_cast<size_t>(floor.cellsX * floor.cellsY));
-
-        Random random(config.seed + 3);
-
-        for (int ix = 0; ix < floor.cellsX; ix++)
-        {
-            for (int iy = 0; iy < floor.cellsY; iy++)
-            {
-                // Cell center + small random offset → no visible grid
-                double x = layout.tank.min.x + (ix + 0.5) * cellX + random.nextDouble(-0.3, 0.3) * cellX;
-                double y = layout.tank.min.y + (iy + 0.5) * cellY + random.nextDouble(-0.3, 0.3) * cellY;
-                double height = floorHeight(config, layout, x, y);
-
-                // Slightly bigger than the cell → pebbles overlap, no gaps
-                double size = random.nextDouble(0.6, 0.8);
-                double yaw = random.nextDouble(0.0, 2.0 * std::numbers::pi);
-
-                blocks.push_back({
-                    floor.entity,
-                    {x, y, height * 0.5},
-                    Quaternion(yaw, 0.0, 0.0),
-                    {cellX * size, cellY * size * 0.85, height * 0.9}
-                });
-            }
-        }
-
-        for (const SpawnPoint &block : blocks)
-        {
-            EntitySpawner::spawnAt(simulation, block);
-        }*/
 
         Vector3 half = layout.tank.size() * 0.5;
         double height = config.tank.size.z * config.floor.baseRatio;
@@ -107,5 +75,78 @@ namespace App
             {},
             {half.x, half.y, 1.0}
         });
+    }
+
+    void AquariumGenerator::writeFloorMesh(const AquariumConfig &config, const AquariumLayout &layout, const std::string &path)
+    {
+        const FloorConfig &floor = config.floor;
+        int nx = floor.meshCellsX;
+        int ny = floor.meshCellsY;
+        double cellX = layout.tank.size().x / nx;
+        double cellY = layout.tank.size().y / ny;
+
+        std::ofstream obj(path);
+
+        for (int j = 0; j <= ny; j++)
+        {
+            for (int i = 0; i <= nx; i++)
+            {
+                double x = layout.tank.min.x + i * cellX;
+                double y = layout.tank.min.y + j * cellY;
+
+                double slopeX = floorHeight(config, layout, x + cellX, y) - floorHeight(config, layout, x - cellX, y);
+                double slopeY = floorHeight(config, layout, x, y + cellY) - floorHeight(config, layout, x, y - cellY);
+                Vector3 normal = Vector3::normalize({-slopeX / (2.0 * cellX), -slopeY / (2.0 * cellY), 1.0});
+
+                obj << "v "  << x << " " << y << " " << floorHeight(config, layout, x, y) << "\n";
+                obj << "vt " << x / floor.textureTile << " " << y / floor.textureTile << "\n";
+                obj << "vn " << normal.x << " " << normal.y << " " << normal.z << "\n";
+            }
+        }
+
+        auto corner = [nx](int i, int j)
+        {
+            std::string k = std::to_string(j * (nx + 1) + i + 1);   // OBJ counts from 1
+            return k + "/" + k + "/" + k;
+        };
+
+        for (int j = 0; j < ny; j++)
+        {
+            for (int i = 0; i < nx; i++)
+            {
+                obj << "f " << corner(i, j) << " " << corner(i + 1, j)     << " " << corner(i + 1, j + 1) << "\n";
+                obj << "f " << corner(i, j) << " " << corner(i + 1, j + 1) << " " << corner(i, j + 1)     << "\n";
+            }
+        }
+    }
+
+    void AquariumGenerator::buildTankFrame(Simulation &simulation, const AquariumLayout &layout)
+    {
+        const std::string bar = "entities/cuberef.entity";
+        Vector3 c = layout.tank.center();
+        Vector3 h = layout.tank.size() * 0.5;
+        double t = 2.0;
+
+        std::vector<SpawnPoint> bars = {};
+        for (double sx : {-1.0, 1.0})
+        {
+            for (double sy : {-1.0, 1.0})
+            {
+                bars.push_back({bar, {c.x + sx * h.x, c.y + sy * h.y, c.z}, {}, {t, t, h.z}});
+            }
+            for (double sz : {-1.0, 1.0})
+            {
+                bars.push_back({bar, {c.x + sx * h.x, c.y, c.z + sz * h.z}, {}, {t, h.y, t}});
+            }
+        }
+        for (double sy : {-1.0, 1.0})
+        {
+            for (double sz : {-1.0, 1.0})
+            {
+                bars.push_back({bar, {c.x, c.y + sy * h.y, c.z + sz * h.z}, {}, {h.x, t, t}});
+            }
+        }
+
+        for (const SpawnPoint &point : bars) EntitySpawner::spawnAt(simulation, point);
     }
 }

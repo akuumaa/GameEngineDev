@@ -85,11 +85,17 @@ namespace Engine::Video
             }
             else if (type == "f")
             {
-                std::vector<Vertex> face;
+                std::vector<uint32_t> face;
                 std::string token;
 
                 while (lineStream >> token)
                 {
+                    if (data.vertexIndices.contains(token))
+                    {
+                        face.push_back(data.vertexIndices.at(token));
+                        continue;
+                    }
+
                     Vertex vertex = {};
                     std::istringstream tokenStream(token);
                     std::string index;
@@ -113,29 +119,33 @@ namespace Engine::Video
                         }
                     }
 
-                    face.push_back(vertex);
+                    uint32_t newIndex = static_cast<uint32_t>(data.vertices.size());
+                    data.vertices.push_back(vertex);
+                    data.vertexIndices[token] = newIndex;
+                    face.push_back(newIndex);
+                    //face.push_back(vertex);
                 }
 
                 for (size_t i = 2; i < face.size(); i++)
                 {
-                    data.vertices.push_back(face[0]);
-                    data.vertices.push_back(face[i - 1]);
-                    data.vertices.push_back(face[i]);
+                    data.indices.push_back(face[0]);
+                    data.indices.push_back(face[i - 1]);
+                    data.indices.push_back(face[i]);
                 }
             }
         }
 
-        if (data.vertices.empty())
+        if (data.indices.empty())
         {
             std::cout << "! Failed to read mesh " + data.filename + ": no faces" << std::endl;
             return false;
         }
 
-        for (size_t i = 0; i < data.vertices.size(); i += 3)
+        for (size_t i = 0; i < data.indices.size(); i += 3)
         {
-            Vertex &a = data.vertices[i];
-            Vertex &b = data.vertices[i + 1];
-            Vertex &c = data.vertices[i + 2];
+            Vertex &a = data.vertices[data.indices[i]];
+            Vertex &b = data.vertices[data.indices[i + 1]];
+            Vertex &c = data.vertices[data.indices[i + 2]];
 
             Vector3 edge1 = {b.position[0] - a.position[0], b.position[1] - a.position[1], b.position[2] - a.position[2]};
             Vector3 edge2 = {c.position[0] - a.position[0], c.position[1] - a.position[1], c.position[2] - a.position[2]};
@@ -184,6 +194,10 @@ namespace Engine::Video
         glVertexAttribPointer(4, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void *)offsetof(Vertex, bitangent));
         glEnableVertexAttribArray(4);
 
+        glGenBuffers(1, &mesh.indexBufferId);
+        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, mesh.indexBufferId);
+        glBufferData(GL_ELEMENT_ARRAY_BUFFER, data.indices.size() * sizeof(uint32_t), data.indices.data(), GL_STATIC_DRAW);
+
         glBindVertexArray(0);
 
         if (glGetError() != GL_NO_ERROR)
@@ -193,20 +207,21 @@ namespace Engine::Video
         }
 
         mesh.vertexCount = data.vertices.size();
+        mesh.indexCount = data.indices.size();
 
-        std::cout << "  Mesh " << data.filename << ": " << data.vertices.size() << " vertices, " << (data.vertices.size() * sizeof(Vertex)) << " bytes" << std::endl;
-
+        std::cout << "  Mesh " << data.filename << ": " << data.vertices.size() << " vertices, " << data.indices.size() << " indices, " << (data.vertices.size() * sizeof(Vertex) + data.indices.size() * sizeof(uint32_t)) << " bytes" << std::endl;
     }
 
     void Mesh::draw() const
     {
         glBindVertexArray(vertexArrayId);
-        glDrawArrays(GL_TRIANGLES, 0, static_cast<int>(vertexCount));
+        glDrawElements(GL_TRIANGLES, static_cast<int>(indexCount), GL_UNSIGNED_INT, (void *)0);
     }
 
     Mesh::~Mesh()
     {
         glDeleteVertexArrays(1, &vertexArrayId);
         glDeleteBuffers(1, &vertexBufferId);
+        glDeleteBuffers(1, &indexBufferId);
     }
 }
