@@ -22,6 +22,12 @@
             "keys": ["X"],
 
             "buttons": [3]
+        },
+        "stressMore": {
+            "keys": ["8", "KP_8"]
+        },
+        "stressLess": {
+            "keys": ["9", "KP_9"]
         }
     },
     "axes": {

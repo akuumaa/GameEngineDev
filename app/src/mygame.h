@@ -56,6 +56,13 @@ namespace App
         AquariumConfig aquariumConfig = {};
         AquariumLayout layout = {};
 
+        // TEMP chapter 8 stress test, press 8 and 9 to add/reduce asteroids
+        void spawnStressObjects(int count);
+        void removeStressObjects(int count);
+        uint32_t stressBatch = 0;
+        std::vector<size_t> stressIds = {};
+        //TEMP chapter 8 end
+
         SpawnConfig fishConfig = {
             .count = 250,
             .entityPaths = {"entities/fish.entity"},

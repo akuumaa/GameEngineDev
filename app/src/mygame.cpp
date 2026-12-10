@@ -97,21 +97,6 @@ namespace App
 
         asteroids = EntitySpawner::spawnProcedural(*simulation, fishConfig);
 
-        // TEMP Kapitel 7:
-        /*
-        const int testCount = 30;
-        for (int i = 0; i < testCount; i++)
-        {
-            if (auto test = simulation->loadEntity("entities/testmesh_flat.entity"))
-            {
-                // grid in front of the submarine: 8 per row, 45 units apart
-                test->setPosition({-330.0 + 35.0 * (i % 20),
-                                   -160.0 + 35.0 * ((i / 20) % 10),
-                                    60.0 + 35.0 * (i / 200)});
-                test->setScale({15.0, 15.0, 15.0});
-            }
-        }
-        */
         std::chrono::duration<double> startupTime =
             std::chrono::steady_clock::now() - start;
 
@@ -201,6 +186,11 @@ namespace App
             << std::endl;
         });
 
+        // TEMP chapter 8 press 8 and 9 to add/reduce asteroids
+        InputHandler::onAction("stressMore", [this]() { spawnStressObjects(50); });
+        InputHandler::onAction("stressLess", [this]() { removeStressObjects(50); });
+        //TEMP chapter 8 end
+
         return true;
     }
 
@@ -220,4 +210,44 @@ namespace App
         ship->setFocus(true);
         return true;
     }
+
+    // TEMP chapter 8 press 8 and 9 to add/reduce asteroids
+    void MyGame::spawnStressObjects(int count)
+    {
+        double waterHalf = (layout.surfaceHeight - layout.floorTop) * 0.5;
+
+        SpawnConfig stress = {
+            .seed = 9000 + stressBatch++,
+            .count = count,
+            .entityPaths = {"entities/asteroid.entity"},
+            .shape = SpawnShape::Box,
+            .center = {0.0, 0.0, layout.floorTop + waterHalf},
+            .boxExtentX = layout.tank.size().x * 0.5 - 20.0,
+            .boxExtentY = layout.tank.size().y * 0.5 - 20.0,
+            .heightMin = -waterHalf,
+            .heightMax = waterHalf,
+            .scaleMin = 2.0,
+            .scaleMax = 6.0,
+        };
+
+        std::vector<size_t> spawned = EntitySpawner::spawnProcedural(*simulation, stress);
+        stressIds.insert(stressIds.end(), spawned.begin(), spawned.end());
+
+        std::cout << "  [Stress] " << stressIds.size() << " asteroids" << std::endl;
+    }
+
+    void MyGame::removeStressObjects(int count)
+    {
+        for (int i = 0; i < count && !stressIds.empty(); i++)
+        {
+            if (auto entity = simulation->getEntity(stressIds.back()))
+            {
+                entity->queueUnload();
+            }
+            stressIds.pop_back();
+        }
+
+        std::cout << "  [Stress] " << stressIds.size() << " asteroids" << std::endl;
+    }
+    // TEMP chapter 8 end
 }
