@@ -39,7 +39,21 @@ uniform sampler2D EEE;
 uniform vec3 lightDirection = normalize(vec3(2.0, -2.0, -1.0));
 uniform vec3 lightColor = vec3(1.0);
 uniform float ambient = 0.25;
+uniform float time = 0.0;
 
+// Underwater look (linear colour space, gamma is applied at the end)
+const vec3  waterColor       = vec3(0.02, 0.12, 0.16);
+const float fogDensity       = 0.006;
+const float causticScale     = 0.12;   // higher = smaller pattern
+const float causticStrength  = 3.0;
+
+float caustics(vec2 p, float t)
+{
+    p *= causticScale;
+    float c = sin(p.x + t) + sin(p.y * 1.3 - t * 1.1) + sin((p.x + p.y) * 0.7 + t * 0.6);
+    c = c / 3.0 * 0.5 + 0.5;
+    return pow(c, 6.0);
+}
 const float pi = 3.14159265;
 
 void main()
@@ -81,8 +95,18 @@ void main()
     vec3 diffuse = (1.0 - F) * albedo / pi;
 
     vec3 direct = (diffuse + specular) * pi * NdotL;
+
+    // Caustics: only on surfaces facing up
+    float facingUp = clamp(N.z, 0.0, 1.0);
+    direct *= 1.0 + causticStrength * caustics(FragmentPosition.xy, time) * facingUp;
+
     vec3 indirect = albedo * ambient;
     vec3 color = (direct + indirect) * lightColor * occlusion + emission;
+
+    // Fog: the further away, the more water colour
+    float dist = length(CameraPosition - FragmentPosition);
+    float fog = 1.0 - exp(-dist * fogDensity);
+    color = mix(color, waterColor, fog);
 
     FragColor = vec4(pow(color, vec3(1.0 / 2.2)), 1.0);
 }

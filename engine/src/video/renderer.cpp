@@ -143,6 +143,7 @@ namespace Engine::Video
             const auto &model = it->second;
             if (model->isTransparent()) continue;
 
+            model->setFloat("time", commandBuffer->time);
             model->draw(worldMatrices, commandBuffer->viewMatrix, projectionMatrix, commandBuffer->light);
         }
 
@@ -157,6 +158,8 @@ namespace Engine::Video
 
             const auto &model = it->second;
             if (!model->isTransparent()) continue;
+
+            model->setFloat("time", commandBuffer->time);
 
             model->draw(worldMatrices, commandBuffer->viewMatrix, projectionMatrix, commandBuffer->light);
         }
