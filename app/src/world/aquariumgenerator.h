@@ -6,7 +6,6 @@
 
 #include "app/src/world/aquariumconfig.h"
 #include "engine/src/sim/simulation.h"
-#include "engine/src/math/vector3.h"
 
 #include <vector>
 

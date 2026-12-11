@@ -86,8 +86,8 @@ namespace App
         Light light = {
             //.direction = Vector3::normalize(Vector3(-0.4, 0.6, -1.0)),
             .direction = Vector3::normalize(Vector3(2.0, -2.0, -1.0)),
-            .color = Vector3(1.0, 1.0, 1.0),
-            .ambient = 0.25
+            .color = Vector3(0.75, 0.9, 1.0),
+            .ambient = 0.35
         };
         simulation->setLight(light);
 
