@@ -31,6 +31,7 @@
 #include <vector>
 
 using Engine::Core::CommandBuffer;
+using Engine::Core::Light;
 using Engine::Video::Renderer;
 
 namespace Engine::Sim
@@ -48,6 +49,8 @@ namespace Engine::Sim
 
         void update(double dt, double t);
 
+        void setLight(const Light &l) { light = l; }
+
       private:
         void loadPendingEntities();
         void unloadFlaggedEntities();
@@ -58,6 +61,8 @@ namespace Engine::Sim
         Renderer &renderer;
 
         double elapsedTime = 0.0;
+
+        Light light = {};
 
         size_t nextEntityId = 1;
         std::unordered_map<size_t, std::shared_ptr<Entity>> entities = {};

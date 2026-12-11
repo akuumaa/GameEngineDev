@@ -36,6 +36,7 @@
 #include <memory>
 
 using Engine::Core::InputHandler;
+using Engine::Core::Light;
 using Engine::Math::Vector3;
 using Engine::Sim::EntitySpawner;
 
@@ -81,6 +82,13 @@ namespace App
 
         renderer->loadSkybox("models/skybox.model");
         renderer->loadSun("models/sun.model", "models/lensflare.model");
+
+        Light light = {
+            .direction = Vector3::normalize(Vector3(2.0, -2.0, -1.0)),
+            .color = Vector3(1.0, 1.0, 1.0),
+            .ambient = 0.25
+        };
+        simulation->setLight(light);
 
         // aquarium config load
         layout = AquariumLayout::from(aquariumConfig);

@@ -83,17 +83,24 @@ namespace Engine::Video
                 if (texture.is_object() && texture.value("type", "") == "CubeMap") model.textures[uniformName] = Texture::createCubeMap(texture.value("texture", ""));
             }
         }
+
+        model.opacity = config.value("opacity", 1.0);
     }
 
-    void Model::draw(const Matrix &worldMatrix, const Matrix &viewMatrix, const Matrix &projectionMatrix) const
+    void Model::draw(const std::vector<Matrix> &worldMatrices, const Matrix &viewMatrix, const Matrix &projectionMatrix, const Light &light) const
     {
         if (!shader || shader->getId() == 0) return;
 
         glUseProgram(shader->getId());
 
-        shader->setMatrix("WorldMatrix", worldMatrix);
         shader->setMatrix("ViewMatrix", viewMatrix);
         shader->setMatrix("ProjectionMatrix", projectionMatrix);
+
+        shader->setVector3("lightDirection", light.direction);
+        shader->setVector3("lightColor", light.color);
+        shader->setFloat("ambient", light.ambient);
+
+        shader->setFloat("opacity", opacity);
 
         for (const auto &[uniformName, value] : floats)
         {
@@ -111,9 +118,14 @@ namespace Engine::Video
             unit++;
         }
 
-        for (const auto &mesh : meshes)
+        for (const Matrix &worldMatrix : worldMatrices)
         {
-            mesh->draw();
+            shader->setMatrix("WorldMatrix", worldMatrix);
+
+            for (const auto &mesh : meshes)
+            {
+                mesh->draw();
+            }
         }
     }
 }
