@@ -26,6 +26,7 @@ namespace App
         EntitySpawner::spawnAt(simulation, {config.floor.entity, {0.0, 0.0, 0.0}, {}, {1.0, 1.0, 1.0}});
 
         buildTankFrame(simulation, layout);
+        buildTankGlass(simulation, layout);
     }
 
     std::vector<Vector3> AquariumGenerator::placeBubblers(const AquariumConfig &config, const AquariumLayout &layout)
@@ -148,5 +149,22 @@ namespace App
         }
 
         for (const SpawnPoint &point : bars) EntitySpawner::spawnAt(simulation, point);
+    }
+
+    void AquariumGenerator::buildTankGlass(Simulation &simulation, const AquariumLayout &layout)
+    {
+        const std::string glass = "entities/glass.entity";
+        Vector3 c = layout.tank.center();
+        Vector3 h = layout.tank.size() * 0.5;
+        double t = 0.5;
+
+        std::vector<SpawnPoint> panes = {};
+        for (double s : {-1.0, 1.0})
+        {
+            panes.push_back({glass, {c.x + s * h.x, c.y, c.z}, {}, {t, h.y, h.z}});
+            panes.push_back({glass, {c.x, c.y + s * h.y, c.z}, {}, {h.x, t, h.z}});
+        }
+
+        for (const SpawnPoint &point : panes) EntitySpawner::spawnAt(simulation, point);
     }
 }
