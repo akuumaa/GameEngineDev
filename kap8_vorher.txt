@@ -1,0 +1,203 @@
+﻿Running bin/mygame ...
+  Mesh meshes/cubemap.obj: 8 vertices, 36 indices, 592 bytes
+  Mesh meshes/cubemap.obj: parsing 0.411400 ms, upload 0.518500 ms
+  Compiling shader shaders/vertex_shader_skybox.glsl + shaders/fragment_shader_skybox.glsl
+  Compiling shader shaders/vertex_shader_skybox.glsl + shaders/fragment_shader_skybox.glsl took 0.671700 ms
+  Reading texture textures/sky_c6_1.dds took 209.076300 ms
+  Reading texture textures/sky_c6_2.dds took 209.261800 ms
+  Reading texture textures/sky_c6_3.dds took 202.056200 ms
+  Reading texture textures/sky_c6_4.dds took 200.052500 ms
+  Reading texture textures/sky_c6_5.dds took 195.158800 ms
+  Reading texture textures/sky_c6_6.dds took 193.995800 ms
+  Generating cube map textures/sky_c6_1.dds took 8.072900 ms
+  Mesh meshes/sun.obj: 63 vertices, 240 indices, 4488 bytes
+  Mesh meshes/sun.obj: parsing 1.651000 ms, upload 0.115000 ms
+  Compiling shader shaders/vertex_shader_sun.glsl + shaders/fragment_shader_sun.glsl
+  Compiling shader shaders/vertex_shader_sun.glsl + shaders/fragment_shader_sun.glsl took 0.673600 ms
+  Mesh meshes/screen.obj: 4 vertices, 6 indices, 248 bytes
+  Mesh meshes/screen.obj: parsing 0.225600 ms, upload 0.059200 ms
+  Compiling shader shaders/vertex_shader_lensflare.glsl + shaders/fragment_shader_lensflare.glsl
+  Compiling shader shaders/vertex_shader_lensflare.glsl + shaders/fragment_shader_lensflare.glsl took 0.702400 ms
+  Reading texture textures/noise.png took 14.668900 ms
+  Generating texture textures/noise.png took 1.800000 ms
+  Mesh meshes/floor_generated.obj: 8385 vertices, 49152 indices, 666168 bytes
+  Mesh meshes/floor_generated.obj: parsing 202.717700 ms, upload 0.912000 ms
+  Compiling shader shaders/vertex_shader_simple.glsl + shaders/fragment_shader_simple.glsl
+  Compiling shader shaders/vertex_shader_simple.glsl + shaders/fragment_shader_simple.glsl took 0.876100 ms
+  Reading texture textures/sand_albedo.png took 27.043900 ms
+  Generating texture textures/sand_albedo.png took 1.972400 ms
+  Reading texture textures/black.png took 0.188300 ms
+  Generating texture textures/black.png took 0.724100 ms
+  Reading texture textures/white.png took 0.128300 ms
+  Generating texture textures/white.png took 1.067200 ms
+  Mesh meshes/cuberef.obj: 24 vertices, 36 indices, 1488 bytes
+  Mesh meshes/cuberef.obj: parsing 0.491800 ms, upload 0.098200 ms
+  Reading texture textures/cuberef_albedo.png took 3.260100 ms
+  Generating texture textures/cuberef_albedo.png took 1.380600 ms
+  Mesh meshes/fish.obj: 4122 vertices, 4122 indices, 247320 bytes
+  Mesh meshes/fish.obj: parsing 54.979600 ms, upload 0.155400 ms
+  Reading texture textures/fish_albedo.png took 1.064800 ms
+  Generating texture textures/fish_albedo.png took 1.041400 ms
++ Startup time: 2.29903 s
+  Mesh meshes/bubble.obj: 162 vertices, 960 indices, 12912 bytes
+  Mesh meshes/bubble.obj: parsing 3.585600 ms, upload 0.127000 ms
+  Reading texture textures/bubble_albedo.png took 0.362100 ms
+  Generating texture textures/bubble_albedo.png took 1.098600 ms
+  Reading texture textures/bubble_emission.png took 0.201700 ms
+  Generating texture textures/bubble_emission.png took 1.076200 ms
+  Mesh meshes/ship.obj: 4374 vertices, 7032 indices, 273072 bytes
+  Mesh meshes/ship.obj: parsing 38.204800 ms, upload 0.174600 ms
+  Reading texture textures/ship_albedo.dds took 36.716500 ms
+  Generating texture textures/ship_albedo.dds took 0.204400 ms
+  Reading texture textures/ship_emission.dds took 36.609500 ms
+  Generating texture textures/ship_emission.dds took 0.181800 ms
+  Reading texture textures/ship_normal.dds took 70.151000 ms
+  Generating texture textures/ship_normal.dds took 0.342900 ms
+  Reading texture textures/ship_occlusion.dds took 31.946200 ms
+  Generating texture textures/ship_occlusion.dds took 0.103600 ms
+  Reading texture textures/ship_roughness.dds took 40.098400 ms
+  Generating texture textures/ship_roughness.dds took 0.415200 ms
+  Mesh meshes/ship-canopy.obj: 114 vertices, 198 indices, 7176 bytes
+  Mesh meshes/ship-canopy.obj: parsing 1.747600 ms, upload 0.299500 ms
+  Compiling shader shaders/vertex_shader_glass.glsl + shaders/fragment_shader_glass.glsl
+  Compiling shader shaders/vertex_shader_glass.glsl + shaders/fragment_shader_glass.glsl took 0.833500 ms
+  FPS: 243
+  FPS: 366
+  Mesh meshes/asteroid1.obj: 1721 vertices, 9204 indices, 133192 bytes
+  Mesh meshes/asteroid1.obj: parsing 34.175900 ms, upload 0.951100 ms
+  Reading texture textures/asteroid_1_albedo.dds took 143.378400 ms
+  Generating texture textures/asteroid_1_albedo.dds took 0.511700 ms
+  Reading texture textures/black.dds took 0.415900 ms
+  Generating texture textures/black.dds took 0.083000 ms
+  Reading texture textures/asteroid_1_normal.dds took 393.081400 ms
+  Generating texture textures/asteroid_1_normal.dds took 5.974200 ms
+  Reading texture textures/asteroid_1_occlusion.dds took 152.144000 ms
+  Generating texture textures/asteroid_1_occlusion.dds took 0.489500 ms
+  Reading texture textures/asteroid_1_roughness.dds took 159.773900 ms
+  Generating texture textures/asteroid_1_roughness.dds took 0.581300 ms
+  [Stress] 50 asteroids
+  FPS: 36
+  FPS: 356
+  FPS: 375
+  [Stress] 100 asteroids
+  FPS: 347
+  [Stress] 150 asteroids
+  [Stress] 200 asteroids
+  FPS: 315
+  [Stress] 250 asteroids
+  FPS: 295
+  [Stress] 300 asteroids
+  FPS: 264
+  [Stress] 350 asteroids
+  [Stress] 400 asteroids
+  FPS: 230
+  [Stress] 450 asteroids
+  FPS: 217
+  FPS: 211
+  [Stress] 500 asteroids
+  FPS: 208
+  [Stress] 550 asteroids
+  FPS: 193
+  [Stress] 600 asteroids
+  [Stress] 650 asteroids
+  [Stress] 700 asteroids
+  [Stress] 750 asteroids
+  FPS: 177
+  [Stress] 800 asteroids
+  [Stress] 850 asteroids
+  [Stress] 900 asteroids
+  [Stress] 950 asteroids
+  [Stress] 1000 asteroids
+  [Stress] 1050 asteroids
+  FPS: 129
+  [Stress] 1100 asteroids
+  [Stress] 1150 asteroids
+  [Stress] 1200 asteroids
+  [Stress] 1250 asteroids
+  [Stress] 1300 asteroids
+  [Stress] 1350 asteroids
+  FPS: 122
+  [Stress] 1400 asteroids
+  [Stress] 1450 asteroids
+  [Stress] 1500 asteroids
+  [Stress] 1550 asteroids
+  [Stress] 1600 asteroids
+  [Stress] 1650 asteroids
+  FPS: 98
+  FPS: 103
+  [Stress] 1700 asteroids
+  FPS: 101
+  [Stress] 1750 asteroids
+  [Stress] 1800 asteroids
+  FPS: 93
+  FPS: 74
+  FPS: 30
+  FPS: 38
+  FPS: 39
+  FPS: 40
+  FPS: 41
+  FPS: 32
+  FPS: 37
+  FPS: 34
+  FPS: 38
+  FPS: 72
+  FPS: 81
+  FPS: 28
+  FPS: 14
+  FPS: 76
+  FPS: 42
+  FPS: 27
+  FPS: 32
+  FPS: 34
+  FPS: 34
+  FPS: 36
+  FPS: 37
+  FPS: 50
+  FPS: 85
+  [Stress] 1850 asteroids
+  [Stress] 1900 asteroids
+  [Stress] 1950 asteroids
+  FPS: 87
+  [Stress] 2000 asteroids
+  [Stress] 2050 asteroids
+  [Stress] 2100 asteroids
+  [Stress] 2150 asteroids
+  [Stress] 2200 asteroids
+  [Stress] 2250 asteroids
+  FPS: 88
+  [Stress] 2300 asteroids
+  [Stress] 2350 asteroids
+  [Stress] 2400 asteroids
+  [Stress] 2450 asteroids
+  [Stress] 2500 asteroids
+  [Stress] 2550 asteroids
+  FPS: 80
+  [Stress] 2600 asteroids
+  [Stress] 2650 asteroids
+  [Stress] 2700 asteroids
+  [Stress] 2750 asteroids
+  [Stress] 2800 asteroids
+  FPS: 73
+  [Stress] 2850 asteroids
+  [Stress] 2900 asteroids
+  [Stress] 2950 asteroids
+  [Stress] 3000 asteroids
+  [Stress] 3050 asteroids
+  [Stress] 3100 asteroids
+  FPS: 62
+  [Stress] 3150 asteroids
+  [Stress] 3200 asteroids
+  [Stress] 3250 asteroids
+  [Stress] 3300 asteroids
+  FPS: 57
+  [Stress] 3350 asteroids
+  [Stress] 3400 asteroids
+  [Stress] 3450 asteroids
+  [Stress] 3500 asteroids
+  [Stress] 3550 asteroids
+  [Stress] 3600 asteroids
+  FPS: 54
+  FPS: 59
+  FPS: 58
+  FPS: 59
+  FPS: 60

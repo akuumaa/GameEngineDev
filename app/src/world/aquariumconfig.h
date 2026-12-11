@@ -31,10 +31,22 @@ namespace App
         double rippleScale = 0.08;
         double rippleHeight = 2.0;
 
-        int cellsX = 64;
-        int cellsY = 32;
+        int meshCellsX = 128;
+        int meshCellsY = 64;
+
+        double textureTile = 50.0;
 
         std::string entity = "entities/floor.entity";
+    };
+
+    struct BubbleConfig
+    {
+        int bubblerCount = 3;           /// air stones, placed from the world seed
+        int bubblesPerBubbler = 12;     /// pool size per air stone (reused, never deleted)
+        double margin = 40.0;           /// keep air stones away from the glass
+        double jitter = 4.0;            /// random offset around the air stone
+        double sizeMin = 1.0;
+        double sizeMax = 3.0;
     };
 
     struct AquariumConfig
@@ -45,6 +57,7 @@ namespace App
         double floorMaxRatio = 0.2;
         double shipSpawnRatio = 0.3;
         FloorConfig floor = {};
+        BubbleConfig bubbles = {};
     };
     
     struct AquariumLayout

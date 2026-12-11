@@ -24,6 +24,8 @@
 #include "engine/src/sim/entity.h"
 #include "engine/src/sim/entityspawner.h"
 #include "app/src/world/aquariumconfig.h"
+#include "engine/src/physics/physicsworld.h"
+#include "engine/src/math/random.h"
 
 #include <cstddef>
 #include <memory>
@@ -34,6 +36,7 @@ using Engine::Sim::Entity;
 using Engine::Sim::SpawnConfig;
 using Engine::Sim::SpawnShape;
 using Engine::Sim::SpawnPoint;
+using Engine::Physics::PhysicsWorld;
 
 namespace App
 {
@@ -44,28 +47,37 @@ namespace App
         bool init();
 
       private:
-      bool spawnShip();
-      std::shared_ptr<Entity> ship = {};
+        bool spawnShip();
+        std::shared_ptr<Entity> ship = {};
 
-      std::vector<size_t> asteroids = {};
+        std::vector<size_t> asteroids = {};
+        std::shared_ptr<PhysicsWorld> physicsWorld = {};
 
-      AquariumConfig aquariumConfig = {};
-      AquariumLayout layout = {};
+        AquariumConfig aquariumConfig = {};
+        AquariumLayout layout = {};
 
-      SpawnConfig fishConfig = {
-          .count = 250,
-          .entityPaths = {"entities/fish.entity"},
-          .shape = SpawnShape::CylinderRing,
-          .center = {0.0, 0.0, 0.0},
-          .radiusMin = 0.0,
-          .radiusMax = 400.0,
-          .heightMin = -60.0,
-          .heightMax = 60.0,
-          .scaleMin = 0.2,
-          .scaleMax = 3.0,
-          .randomYaw = true,
-          .randomPitchRoll = true,
-          .snapToGround = false,
-      };
+        // TEMP chapter 8 stress test, press 8 and 9 to add/reduce asteroids
+        void spawnStressObjects(int count);
+        void removeStressObjects(int count);
+        uint32_t stressBatch = 0;
+        std::vector<size_t> stressIds = {};
+        //TEMP chapter 8 end
+
+        SpawnConfig fishConfig = {
+            .count = 250,
+            .entityPaths = {"entities/fish.entity"},
+            .shape = SpawnShape::CylinderRing,
+            .center = {0.0, 0.0, 0.0},
+            .radiusMin = 0.0,
+            .radiusMax = 400.0,
+            .heightMin = -60.0,
+            .heightMax = 60.0,
+            .scaleMin = 0.2,
+            .scaleMax = 3.0,
+            .randomYaw = true,
+            .randomPitchRoll = true,
+            .snapToGround = false,
+        };
+
     };
 }

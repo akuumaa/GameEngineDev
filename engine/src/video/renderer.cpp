@@ -51,17 +51,17 @@ namespace Engine::Video
 
     size_t Renderer::loadModel(const std::string &filename)
     {
-        size_t modelId = 0;
-
+        // Already loaded AND still alive → share it
         auto it = modelIds.find(filename);
-        if (it != modelIds.end())
+        if (it != modelIds.end() && models.contains(it->second))
         {
-            modelId = it->second;
-            if (models.contains(modelId)) modelRefCounts[modelId]++;
-            return modelId;
+            modelRefCounts[it->second]++;
+            return it->second;
         }
 
-        modelId = nextModelId++;
+        // First time, or unloaded in the meantime → load (again)
+        size_t modelId = nextModelId++;
+
         models[modelId] = Model::create(filename);
         modelIds[filename] = modelId;
         modelRefCounts[modelId] = 1;
