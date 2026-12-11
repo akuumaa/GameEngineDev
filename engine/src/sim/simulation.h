@@ -32,6 +32,7 @@
 
 using Engine::Core::CommandBuffer;
 using Engine::Video::Renderer;
+using Engine::Core::Light;
 
 namespace Engine::Sim
 {
@@ -42,6 +43,7 @@ namespace Engine::Sim
 
         std::shared_ptr<Entity> loadEntity(const std::string &filename);
 
+        void setLight(const Light &l) { light = l; }
         std::shared_ptr<Entity> getEntity(size_t entityId);
         std::vector<std::shared_ptr<Entity>> findEntitiesWithTag(const std::string &tag) const;
         size_t getEntityCount() const { return entities.size(); }
@@ -56,6 +58,8 @@ namespace Engine::Sim
         std::unique_ptr<CommandBuffer> &commandBuffer;
 
         Renderer &renderer;
+
+        Light light = {};
 
         double elapsedTime = 0.0;
 

@@ -24,6 +24,7 @@
 #include <numbers>
 #include <stdexcept>
 #include <algorithm>
+#include <vector>
 
 using Engine::Core::ClearCommand;
 using Engine::Core::RenderItem;
@@ -122,19 +123,46 @@ namespace Engine::Video
         if (skybox)
         {
             glDepthMask(GL_FALSE);
-            skybox->draw(Matrix::identity(), fixedViewMatrix, projectionMatrix);
+            skybox->draw({Matrix::identity()}, fixedViewMatrix, projectionMatrix, commandBuffer->light);
 
             glDepthMask(GL_TRUE);
         }
 
+        std::unordered_map<size_t, std::vector<Matrix>> instances = {};
+
         for (const RenderItem &item : commandBuffer->renderItems)
         {
-            auto it = models.find(item.modelId);
+            instances[item.modelId].push_back(item.transform);
+        }
+
+        for (const auto &[modelId, worldMatrices] : instances)
+        {
+            auto it = models.find(modelId);
             if (it == models.end()) continue;
 
             const auto &model = it->second;
-            model->draw(item.transform, commandBuffer->viewMatrix, projectionMatrix);
+            if (model->isTransparent()) continue;
+
+            model->draw(worldMatrices, commandBuffer->viewMatrix, projectionMatrix, commandBuffer->light);
         }
+
+        glEnable(GL_BLEND);
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        glDepthMask(GL_FALSE);
+
+        for (const auto &[modelId, worldMatrices] : instances)
+        {
+            auto it = models.find(modelId);
+            if (it == models.end()) continue;
+
+            const auto &model = it->second;
+            if (!model->isTransparent()) continue;
+
+            model->draw(worldMatrices, commandBuffer->viewMatrix, projectionMatrix, commandBuffer->light);
+        }
+
+        glDepthMask(GL_TRUE);
+        glDisable(GL_BLEND);
 
         if (sun && lensflare)
         {
@@ -148,7 +176,7 @@ namespace Engine::Video
             glDepthFunc(GL_LEQUAL);
 
             glBeginQuery(GL_SAMPLES_PASSED, sunQueryId);
-            sun->draw(Matrix::identity(), fixedViewMatrix, projectionMatrix);
+            sun->draw({Matrix::identity()}, fixedViewMatrix, projectionMatrix, commandBuffer->light);
             glEndQuery(GL_SAMPLES_PASSED);
 
             glDepthFunc(GL_LESS);
@@ -176,7 +204,7 @@ namespace Engine::Video
             glEnable(GL_BLEND);
             glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_COLOR);
 
-            lensflare->draw(Matrix::identity(), fixedViewMatrix, projectionMatrix);
+            lensflare->draw({Matrix::identity()}, fixedViewMatrix, projectionMatrix, commandBuffer->light);
 
             glDisable(GL_BLEND);
             glEnable(GL_DEPTH_TEST);

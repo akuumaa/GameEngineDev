@@ -20,11 +20,13 @@
 #pragma once
 
 #include "engine/src/math/matrix.h"
+#include "engine/src/math/vector3.h"
 
 #include <cstddef>
 #include <vector>
 
 using Engine::Math::Matrix;
+using Engine::Math::Vector3;
 
 namespace Engine::Core
 {
@@ -33,6 +35,13 @@ namespace Engine::Core
         float red = 0.0f;
         float green = 0.0f;
         float blue = 0.0f;
+    };
+
+    struct Light
+    {
+        Vector3 direction;
+        Vector3 color = {1.0, 1.0, 1.0};
+        double ambient = 0.25;
     };
 
     struct RenderItem
@@ -53,6 +62,8 @@ namespace Engine::Core
         ClearCommand clear;
 
         Matrix viewMatrix;
+
+        Light light;
 
         std::vector<RenderItem> renderItems;
     };

@@ -26,6 +26,7 @@
 
 using Engine::Core::Application;
 using Engine::Math::Matrixf;
+using Engine::Math::Vector3f;
 
 namespace Engine::Video
 {
@@ -55,6 +56,7 @@ namespace Engine::Video
             std::chrono::duration<double, std::milli> time = std::chrono::steady_clock::now() - start;
             std::cout << "  Compiling shader " + vertexShaderFile + " + " + fragmentShaderFile
                          + " took " + std::to_string(time.count()) + " ms" << std::endl;
+            
             return shader;
         });
     }
@@ -119,9 +121,17 @@ namespace Engine::Video
 
     int Shader::getLocation(const std::string &name)
     {
-        return glGetUniformLocation(programId, name.c_str());
-    }
+        if (uniformLocations.contains(name))
+        {
+            return uniformLocations.at(name);
+        }
 
+        int location = glGetUniformLocation(programId, name.c_str());
+
+        uniformLocations[name] = location;
+
+        return location;
+    }
     bool Shader::hasUniform(const std::string &name)
     {
         return getLocation(name) >= 0;
@@ -150,6 +160,15 @@ namespace Engine::Video
 
         Matrixf matrix = value;
         glUniformMatrix4fv(location, 1, GL_FALSE, (float *)&matrix);
+    }
+
+    void Shader::setVector3(const std::string &name, const Vector3 &value)
+    {
+        int location = getLocation(name);
+        if (location < 0) return;
+
+        Vector3f vector = value;
+        glUniform3fv(location, 1, (float *)&vector);
     }
 
     Shader::~Shader()
