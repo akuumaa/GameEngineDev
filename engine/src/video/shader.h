@@ -21,13 +21,16 @@
 
 #include "engine/src/math/matrix.h"
 #include "engine/src/core/resourcecache.h"
+#include "engine/src/math/vector3.h"
 
 #include <cstdint>
 #include <memory>
 #include <string>
+#include <map>
 
 using Engine::Math::Matrix;
 using Engine::Core::ResourceCache;
+using Engine::Math::Vector3;
 
 namespace Engine::Video
 {
@@ -58,6 +61,7 @@ namespace Engine::Video
         void setInt(const std::string &name, int value);
         void setFloat(const std::string &name, double value);
         void setMatrix(const std::string &name, const Matrix &value);
+        void setVector3(const std::string &name, const Vector3 &value);
 
       private:
         Shader() = default;
@@ -65,6 +69,8 @@ namespace Engine::Video
         int getLocation(const std::string &name);
 
         uint32_t programId = 0;
+
+        std::map<std::string, int> uniformLocations = {};
 
         static inline ResourceCache<Shader> cache = {};
     };

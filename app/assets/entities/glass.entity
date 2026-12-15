@@ -1,0 +1,7 @@
+{
+    "$schema": "../../../engine/schemas/entity.schema",
+    "name": "Aquarium Glass",
+    "models": [
+        "models/glass.model"
+    ]
+}
