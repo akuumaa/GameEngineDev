@@ -46,7 +46,6 @@ namespace Engine::Sim
 
     std::shared_ptr<Entity> Simulation::getEntity(size_t entityId)
     {   
-        //Entities nicht mit eckigen klammern -> da es wenn es keine gibt, wird eine angelegt.
         for (auto &entity : pendingLoadEntities)
         {
             if (entity->getEntityId() == entityId)
@@ -136,6 +135,8 @@ namespace Engine::Sim
         commandBuffer->clear.blue = 0.40f + 0.20f * std::sin(phase + 4.0f);
 
         commandBuffer->light = light;
+
+        commandBuffer->time = elapsedTime;
 
         for (auto &[entityId, entity] : entities)
         {

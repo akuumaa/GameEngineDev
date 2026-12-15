@@ -65,6 +65,8 @@ namespace Engine::Core
 
         Light light;
 
+        double time = 0.0;
+
         std::vector<RenderItem> renderItems;
     };
 }
