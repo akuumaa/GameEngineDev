@@ -25,6 +25,7 @@
 #include <glad/glad.h>
 #include <iostream>
 #include <sstream>
+#include <chrono>
 
 using Engine::Core::Application;
 using Engine::Math::Vector3;
