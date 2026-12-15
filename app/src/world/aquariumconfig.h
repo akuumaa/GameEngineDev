@@ -31,8 +31,8 @@ namespace App
         double rippleScale = 0.08;
         double rippleHeight = 2.0;
 
-        int meshCellsX = 128;
-        int meshCellsY = 64;
+        int meshCellsX = 256;
+        int meshCellsY = 128;
 
         double textureTile = 50.0;
 
