@@ -23,7 +23,6 @@ namespace App
 
     void BubbleScript::beforePhysics(Entity &entity, double dt, double t)
     {
-        // Small sideways wobble while rising
         getBody().addAcceleration({
             std::sin(age * 4.0 + phase) * 3.0,
             std::cos(age * 3.0 + phase) * 3.0,
@@ -37,6 +36,7 @@ namespace App
         if (entity.getPosition().z < surfaceHeight - 1.0) return;
 
         // Reached the surface → back to the air stone instead of being deleted (pooling)
+        // Small sideways wobble while rising
         entity.setPosition({
             bubbler.x + random.nextDouble(-jitter, jitter),
             bubbler.y + random.nextDouble(-jitter, jitter),

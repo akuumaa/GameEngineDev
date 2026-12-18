@@ -21,15 +21,14 @@
 
 #include "app/src/mygame.h"
 
+#include "app/src/bubblescript.h"
 #include "app/src/submarine/shipscript.h"
+#include "app/src/world/aquariumgenerator.h"
 #include "engine/src/core/inputMapper.h"
 #include "engine/src/core/inputhandler.h"
+#include "engine/src/math/random.h"
 #include "engine/src/math/vector3.h"
 #include "engine/src/sim/entityspawner.h"
-#include "app/src/world/aquariumgenerator.h"
-#include "app/src/submarine/shipscript.h"
-#include "app/src/bubblescript.h"
-#include "engine/src/math/random.h"
 
 #include <chrono>
 #include <iostream>
@@ -45,7 +44,7 @@ namespace App
         : Application(argc, argv)
     {
         settings.title = "Awesome Game";
-        //TODO testen für mesh index rendering
+        // TODO testen für mesh index rendering
         settings.vsync = false;
     }
 
@@ -93,14 +92,14 @@ namespace App
         layout = AquariumLayout::from(aquariumConfig);
         AquariumGenerator::generate(*simulation, aquariumConfig, layout, assetRoot);
 
-        // TODO in richtige COnfig bringen fish inside layout 
+        // TODO in richtige COnfig bringen fish inside layout
         double waterHalfHeight = (layout.surfaceHeight - layout.floorTop) * 0.5;
-        fishConfig.shape      = SpawnShape::Box;
-        fishConfig.center     = {0.0, 0.0, layout.floorTop + waterHalfHeight};
+        fishConfig.shape = SpawnShape::Box;
+        fishConfig.center = {0.0, 0.0, layout.floorTop + waterHalfHeight};
         fishConfig.boxExtentX = layout.tank.size().x * 0.5 - 10.0;
         fishConfig.boxExtentY = layout.tank.size().y * 0.5 - 10.0;
-        fishConfig.heightMin  = -waterHalfHeight;
-        fishConfig.heightMax  =  waterHalfHeight;
+        fishConfig.heightMin = -waterHalfHeight;
+        fishConfig.heightMax = waterHalfHeight;
 
         asteroids = EntitySpawner::spawnProcedural(*simulation, fishConfig);
 
@@ -135,9 +134,12 @@ namespace App
         physicsWorld->setWaterSurface(layout.surfaceHeight);
 
         //! Bubbles: fixed pool per air stone, placed from the world seed
+        const auto bubbleLoadStart = std::chrono::steady_clock::now();
+        const size_t modelCountBeforeBubbles = renderer->getModelCount();
+
         const BubbleConfig &bubbles = aquariumConfig.bubbles;
         std::vector<Vector3> bubblers = AquariumGenerator::placeBubblers(aquariumConfig, layout);
-        Engine::Math::Random bubbleRandom(aquariumConfig.seed + 5);   // sizes
+        Engine::Math::Random bubbleRandom(aquariumConfig.seed + 5); // sizes
 
         for (size_t b = 0; b < bubblers.size(); b++)
         {
@@ -151,13 +153,33 @@ namespace App
                 {
                     bubble->setPosition(bubblers[b] + Vector3::up * height);
                     bubble->setScale({size, size, size});
-                    bubble->addScript(std::make_unique<BubbleScript>(
-                        physicsWorld, bubblers[b], layout.surfaceHeight,
-                        aquariumConfig.seed + 100 + static_cast<uint32_t>(b * 1000 + k),   // unique per bubble
-                        bubbles.jitter));
+                    bubble->addScript(std::make_unique<BubbleScript>(physicsWorld, bubblers[b], layout.surfaceHeight,
+                                                                     aquariumConfig.seed + 100 + static_cast<uint32_t>(b * 1000 + k), // unique per bubble
+                                                                     bubbles.jitter));
                 }
             }
         }
+
+        const auto bubbleLoadMs =
+            std::chrono::duration<double, std::milli>(
+                std::chrono::steady_clock::now() - bubbleLoadStart
+            )
+                .count();
+
+        std::cout << "  Bubble creation: "
+                  << bubbleLoadMs << " ms" << std::endl;
+
+        const size_t modelCountAfterBubbles = renderer->getModelCount();
+
+        size_t bubbleCount =
+            simulation->findEntitiesWithTag("bubble").size();
+
+        std::cout
+            << "  Bubbles: " << bubbleCount
+            << " | Neue Models: "
+            << modelCountAfterBubbles - modelCountBeforeBubbles
+            << std::endl;
+
         //! Spawn Ship
         ok = spawnShip();
         if (!ok) return false;
@@ -202,10 +224,10 @@ namespace App
 
             nearest->queueUnload();
 
-            std::cout << "  Queued fish " << nearest->getEntityId() << " for removal" 
-            << simulation->getEntityCount() << " entities, "
-            << renderer->getModelCount() << " models"
-            << std::endl;
+            std::cout << "  Queued fish " << nearest->getEntityId() << " for removal"
+                      << simulation->getEntityCount() << " entities, "
+                      << renderer->getModelCount() << " models"
+                      << std::endl;
         });
 
         return true;

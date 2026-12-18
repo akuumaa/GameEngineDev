@@ -32,14 +32,14 @@ namespace Engine::Core
       public:
         std::shared_ptr<T> get(const std::string &key, std::function<std::shared_ptr<T>()> factory)
         {
-            auto entry = cache.find(key);
+            auto entry = cache.find(key); // Checkt ob ressource schon geladen ist
             if (entry != cache.end())
             {
-                std::shared_ptr<T> resource = entry->second.lock();
+                std::shared_ptr<T> resource = entry->second.lock(); 
                 //liefert einen shared_ptr oder leer
                 if (resource) return resource;
             }
-            //wenn ressource tot neuladen
+            //wenn ressource tot neuladen,,.
             std::shared_ptr<T> resource = factory();
             cache[key] = resource;
             return resource;
