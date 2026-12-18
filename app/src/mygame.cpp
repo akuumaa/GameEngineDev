@@ -70,7 +70,7 @@ namespace App
             return false;
         }
 
-        // Stopwatch for startup sections: prints time since last call, then restarts
+        // TODO-DEBUG
         std::chrono::steady_clock::time_point section = std::chrono::steady_clock::now();
         auto logSection = [&section](const char *name)
         {
@@ -84,7 +84,6 @@ namespace App
         renderer->loadSun("models/sun.model", "models/lensflare.model");
 
         Light light = {
-            //.direction = Vector3::normalize(Vector3(-0.4, 0.6, -1.0)),
             .direction = Vector3::normalize(Vector3(2.0, -2.0, -1.0)),
             .color = Vector3(0.75, 0.9, 1.0),
             .ambient = 0.35
@@ -95,17 +94,11 @@ namespace App
         layout = AquariumLayout::from(aquariumConfig);
         AquariumGenerator::generate(*simulation, aquariumConfig, layout, assetRoot);
 
-        // TODO in richtige COnfig bringen fish inside layout 
-        double waterHalfHeight = (layout.surfaceHeight - layout.floorTop) * 0.5;
-        fishConfig.shape      = SpawnShape::Box;
-        fishConfig.center     = {0.0, 0.0, layout.floorTop + waterHalfHeight};
-        fishConfig.boxExtentX = layout.tank.size().x * 0.5 - 10.0;
-        fishConfig.boxExtentY = layout.tank.size().y * 0.5 - 10.0;
-        fishConfig.heightMin  = -waterHalfHeight;
-        fishConfig.heightMax  =  waterHalfHeight;
 
-        asteroids = EntitySpawner::spawnProcedural(*simulation, fishConfig);
+        fishIds = EntitySpawner::spawnProcedural(*simulation,
+              AquariumGenerator::fishSpawnConfig(aquariumConfig, layout));
 
+        // TODO-DEBUG
         std::chrono::duration<double> startupTime =
             std::chrono::steady_clock::now() - start;
 

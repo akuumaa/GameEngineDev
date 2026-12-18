@@ -8,12 +8,26 @@
 
 #include <cstdint>
 #include <string>
+#include <vector>
 
 using Engine::Math::Bounds;
 using Engine::Math::Vector3;
 
 namespace App 
 {
+    //TODO Seedlayer hinzufügen für bessere übersicht
+
+    namespace App::SeedLayer
+    {
+        constexpr uint32_t Dunes      = 1;
+        constexpr uint32_t Ripples    = 2;
+        constexpr uint32_t Fish       = 3;
+        constexpr uint32_t AirStones  = 4;
+        constexpr uint32_t BubbleSize = 5;
+        constexpr uint32_t Bubbles    = 100;
+        constexpr uint32_t BubbleStride = 1000;
+    }
+
     struct TankConfig
     {
         Vector3 size = {800.0, 400.0, 500.0};
@@ -49,6 +63,15 @@ namespace App
         double sizeMax = 3.0;
     };
 
+    struct FishConfig
+    {
+        int count = 250;
+        std::vector<std::string> entities = {"entities/fish.entity"};
+        double margin = 10.0;
+        double scaleMin = 0.5;
+        double scaleMax = 2.0;
+    };
+
     struct AquariumConfig
     {
         uint32_t seed = 1337;
@@ -58,6 +81,7 @@ namespace App
         double shipSpawnRatio = 0.3;
         FloorConfig floor = {};
         BubbleConfig bubbles = {};
+        FishConfig fish = {};
     };
     
     struct AquariumLayout

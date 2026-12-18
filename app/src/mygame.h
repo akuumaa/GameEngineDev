@@ -25,7 +25,6 @@
 #include "engine/src/sim/entityspawner.h"
 #include "app/src/world/aquariumconfig.h"
 #include "engine/src/physics/physicsworld.h"
-#include "engine/src/math/random.h"
 
 #include <cstddef>
 #include <memory>
@@ -50,7 +49,10 @@ namespace App
         bool spawnShip();
         std::shared_ptr<Entity> ship = {};
 
+        //TODO entfernen nur zum testen
         std::vector<size_t> asteroids = {};
+
+        std::vector<size_t> fishIds = {};
         std::shared_ptr<PhysicsWorld> physicsWorld = {};
 
         AquariumConfig aquariumConfig = {};

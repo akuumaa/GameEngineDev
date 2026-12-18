@@ -6,10 +6,13 @@
 
 #include "app/src/world/aquariumconfig.h"
 #include "engine/src/sim/simulation.h"
+#include "engine/src/sim/entityspawner.h"
 
 #include <vector>
 
 using Engine::Sim::Simulation;
+using Engine::Sim::SpawnConfig;
+using Engine::Sim::SpawnShape;
 
 namespace App
 {
@@ -22,6 +25,8 @@ namespace App
 
         /// Air stone positions on the sand. Same seed → same positions.
         static std::vector<Vector3> placeBubblers(const AquariumConfig &config, const AquariumLayout &layout);
+
+        static SpawnConfig fishSpawnConfig(const AquariumConfig &config, const AquariumLayout &layout);
 
       private:
         static void buildFloorBlocks(Simulation &simulation, const AquariumConfig &config, const AquariumLayout &layout);

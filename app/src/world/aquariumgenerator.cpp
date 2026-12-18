@@ -121,6 +121,28 @@ namespace App
         }
     }
 
+    SpawnConfig AquariumGenerator::fishSpawnConfig(const AquariumConfig &config, const AquariumLayout &layout)
+    {
+        const FishConfig &fish = config.fish;
+        double waterHalf = (layout.surfaceHeight - layout.floorTop) * 0.5;
+
+        return {
+            .seed        = config.seed + 3,   // eigene Seed-Ebene, +3 ist noch frei
+            .count       = fish.count,
+            .entityPaths = fish.entities,
+            .shape       = SpawnShape::Box,
+            .center      = {0.0, 0.0, layout.floorTop + waterHalf},
+            .boxExtentX  = layout.tank.size().x * 0.5 - fish.margin,
+            .boxExtentY  = layout.tank.size().y * 0.5 - fish.margin,
+            .heightMin   = -waterHalf + fish.margin,
+            .heightMax   =  waterHalf - fish.margin,
+            .scaleMin    = fish.scaleMin,
+            .scaleMax    = fish.scaleMax,
+            .randomYaw       = true,
+            .randomPitchRoll = false,   // Fische schwimmen nicht auf dem Rücken
+        };
+    }
+
     void AquariumGenerator::buildTankFrame(Simulation &simulation, const AquariumLayout &layout)
     {
         const std::string bar = "entities/cuberef.entity";
