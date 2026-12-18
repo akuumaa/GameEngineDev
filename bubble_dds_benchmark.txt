@@ -1,0 +1,30 @@
+Bubble-Textur-Benchmark (DDS, DXT1)
+
+Programm wurde 10-mal neu gestartet. Die Werte wurden nach Abschluss der
+Bubble-Erzeugung erfasst; danach wurde der laufende Prozess beendet.
+Die Bubble-Modelldatei verwendete bei diesen Messungen DDS für Albedo und
+Emission.
+
+Lauf | Albedo lesen (ms) | Albedo erzeugen (ms) | Emission lesen (ms) | Emission erzeugen (ms) | Bubble creation (ms)
+-----|------------------|----------------------|---------------------|------------------------|--------------------
+1    | 0,2491           | 0,0104               | 0,2302              | 0,0075                 | 7,7022
+2    | 0,2257           | 0,0108               | 0,2187              | 0,0070                 | 7,3139
+3    | 0,2214           | 0,0218               | 0,2193              | 0,0073                 | 7,0453
+4    | 0,2162           | 0,0105               | 0,2147              | 0,0070                 | 7,0381
+5    | 0,2211           | 0,0112               | 0,2192              | 0,0073                 | 6,9166
+6    | 0,2199           | 0,0102               | 0,2296              | 0,0122                 | 6,8602
+7    | 0,2196           | 0,0108               | 0,2196              | 0,0074                 | 6,8609
+8    | 0,2256           | 0,0108               | 0,2224              | 0,0071                 | 6,8426
+9    | 0,2186           | 0,0135               | 0,2214              | 0,0075                 | 7,0125
+10   | 0,2155           | 0,0105               | 0,2263              | 0,0121                 | 6,8633
+Mittel| 0,2233          | 0,0121               | 0,2221              | 0,0082                 | 7,0456
+
+Durchschnittswerte zusammengefasst:
+- Texturen lesen: 0,4454 ms
+- Texturen erzeugen: 0,0203 ms
+
+Texturen lesen: DDS 0,4454 ms; PNG 0,3252 ms
+Texturen erzeugen: DDS 0,0203 ms; PNG 0,0251 ms
+Bubble-Erzeugung: DDS 7,0456 ms; PNG 6,8972 ms
+
+DDS 0,15 ms länger

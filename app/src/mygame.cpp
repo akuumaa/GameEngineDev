@@ -115,6 +115,9 @@ namespace App
         physicsWorld->setWaterSurface(layout.surfaceHeight);
 
         //! Bubbles: fixed pool per air stone, placed from the world seed
+        const auto bubbleLoadStart = std::chrono::steady_clock::now();
+        const size_t modelCountBeforeBubbles = renderer->getModelCount();
+        
         const BubbleConfig &bubbles = aquariumConfig.bubbles;
         std::vector<Vector3> bubblers = AquariumGenerator::placeBubblers(aquariumConfig, layout);
         Engine::Math::Random bubbleRandom(aquariumConfig.seed + 5);   // sizes
@@ -138,6 +141,27 @@ namespace App
                 }
             }
         }
+
+        const auto bubbleLoadMs =
+            std::chrono::duration<double, std::milli>(
+                std::chrono::steady_clock::now() - bubbleLoadStart
+            )
+                .count();
+
+        std::cout << "  Bubble creation: "
+                  << bubbleLoadMs << " ms" << std::endl;
+
+        const size_t modelCountAfterBubbles = renderer->getModelCount();
+
+        size_t bubbleCount =
+            simulation->findEntitiesWithTag("bubble").size();
+
+        std::cout
+            << "  Bubbles: " << bubbleCount
+            << " | Neue Models: "
+            << modelCountAfterBubbles - modelCountBeforeBubbles
+            << std::endl;
+
         //! Spawn Ship
         ok = spawnShip();
         if (!ok) return false;

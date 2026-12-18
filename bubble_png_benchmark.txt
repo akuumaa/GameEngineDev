@@ -1,0 +1,23 @@
+Bubble-Textur-Benchmark (PNG)
+
+Programm wurde 10-mal neu gestartet. Die Werte wurden nach Abschluss der
+Bubble-Erzeugung erfasst; danach wurde der laufende Prozess beendet.
+Die Bubble-Modelldatei verwendete bei diesen Messungen weiterhin PNG.
+
+Lauf | Albedo lesen (ms) | Albedo erzeugen (ms) | Emission lesen (ms) | Emission erzeugen (ms) | Bubble creation (ms)
+-----|------------------|----------------------|---------------------|------------------------|--------------------
+1    | 0,2133           | 0,0129               | 0,1151              | 0,0137                 | 7,2176
+2    | 0,2122           | 0,0087               | 0,1068              | 0,0108                 | 6,8083
+3    | 0,2354           | 0,0112               | 0,1127              | 0,0115                 | 6,8175
+4    | 0,2111           | 0,0088               | 0,1083              | 0,0111                 | 6,7647
+5    | 0,2090           | 0,0264               | 0,1101              | 0,0111                 | 6,9602
+6    | 0,2109           | 0,0161               | 0,1072              | 0,0150                 | 6,7747
+7    | 0,2093           | 0,0137               | 0,1226              | 0,0112                 | 6,9540
+8    | 0,2074           | 0,0091               | 0,1074              | 0,0164                 | 6,7497
+9    | 0,2213           | 0,0116               | 0,1124              | 0,0115                 | 7,0899
+10   | 0,2114           | 0,0091               | 0,1082              | 0,0111                 | 6,8352
+Mittel| 0,2141          | 0,0128               | 0,1111              | 0,0123                 | 6,8972
+
+Durchschnittswerte zusammengefasst:
+- Texturen lesen: 0,3252 ms
+- Texturen erzeugen: 0,0251 ms
